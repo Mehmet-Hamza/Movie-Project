@@ -1,195 +1,458 @@
 
+/* GENEL */
+* {
+    box-sizing: border-box;
+}
 
-.filmBar{
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.filmList {
+    background-color: #353535;
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* HEADER */
+.filmBar {
     background-color: #403d39;
     display: flex;
     justify-content: space-between;
-    min-height: 100px;
     align-items: center;
-    padding-inline: 40px;
+    min-height: 100px;
+    padding: 15px 40px;
+    gap: 20px;
+    flex-wrap: wrap;
 }
-.searchBar{
-    
+
+.filmBar h3 {
+    color: white;
+    margin: 0;
+}
+
+.searchBar {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     padding-inline: 15px;
     height: 40px;
+    flex: 0 1 420px;
+    min-width: 0;
 }
-.movies{
+
+.searchBar .input-group {
     width: 100%;
-   
+    margin-bottom: 0 !important;
+}
+
+.searchInput {
+    min-width: 0;
+}
+
+/* ANA ALAN */
+.movies {
+    width: 100%;
     display: flex;
+    align-items: flex-start;
+    min-width: 0;
 }
-.moviesList{
-    background-color: #353535;
+
+/* FİLTRE MENÜSÜ */
+.filterMenü {
+    background-color: #fdfffc;
+    width: 260px;
+    flex: 0 0 260px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
     min-height: 100vh;
-    flex : 1;
-    box-sizing: border-box;
-    display: grid;
-    padding: 20px;
-    grid-template-columns: repeat(auto-fit, minmax(250px,250px));
-    gap: 50px;
-    justify-content: center;
-}
+    overflow-y: auto;
+    overflow-x: hidden;
 
-
-
-.filterMenü{
- background-color: #fdfffc;
- min-width: 18%;
- position: sticky;
- top: 0;
- min-height: 100vh;
- flex-shrink: 0;
- display: flex;
- flex-direction: column;
- gap: 50px;
- padding: 20px;
-
-}
-
-.movieİnfo{
- padding: 20px;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    width: 100%;
-    min-width: 0; 
-    overflow: hidden;
-    
-    
-    
-}
-.MovieTitle{
-    width: 100%;
-    margin-bottom: 8px; 
-    display: -webkit-box;
-    -webkit-line-clamp: 2; 
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis; 
-    word-break: break-word; 
-    
-   
+    gap: 35px;
+    padding: 20px;
 }
 
-.link{
-    text-decoration: none;
-     color: black;
-     
-}
-.poster{
-    width: 110%;
-    height: 400px;
-    background-Color : lightgray;
-    border-radius: 20px;
-
-    
-
-}
-.poster:hover{
-    opacity: 0.8;
+.filterMenü h3 {
+    font-size: 20px;
+    margin-top: 20px;
+    padding-inline: 10px;
 }
 
-.filterType{
+/* TÜR FİLTRESİ */
+.filterType {
     background-color: #fdfffc;
-    display: grid;
-    height: 40%;
-    overflow: hidden;
-    overflow-y: scroll;
-
-    
+    width: 100%;
+    max-height: 320px;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
-.typeFilterMovie{
+.filterType ul {
+    padding-left: 10px;
+    margin: 0;
+}
+
+.typeMovie {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.typeMovie input {
+    flex-shrink: 0;
+}
+
+.typeFilterMovie {
     font-size: 15px;
     list-style: none;
     font-weight: 600;
 }
-.typeMovie{
-    display: flex;
-    gap: 10px;
-}
-.sortChange{
-    width: 50%;
+
+/* SIRALAMA */
+.sortChange {
+    width: 100%;
+    min-width: 0;
 }
 
-.sortInput{
-    width: 80px;
-    margin-bottom: 50px;
-}
-.sortRatingInput{
-    width: 80px;
+.yearAndRatingSort {
+    width: 100%;
 }
 
-.yearSort ,.ratingSort{
+.yearSort,
+.ratingSort {
     border: 2px solid black;
-    padding: 15px;
-    height: 120px;
-    margin-bottom: 40px;  
-      
+    padding: 12px;
+    min-height: 120px;
+    margin-bottom: 25px;
 }
 
-.sortYearİnside{
-    
-    height: 50px;
+.yearSort h4,
+.ratingSort h4 {
+    font-size: 17px;
+}
+
+.sortYearİnside {
     display: flex;
-    justify-content: space-around;
-    
+    justify-content: space-between;
+    gap: 8px;
 }
 
-.SortMax , .SortMin{
+.SortMax,
+.SortMin {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.sortInput,
+.sortRatingInput {
+    width: 100%;
+    max-width: 100px;
+    min-width: 0;
+}
+
+/* FİLM LİSTESİ */
+.moviesList {
+    background-color: #353535;
+    flex: 1;
+    min-width: 0;
+    min-height: 100vh;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, 250px);
+    gap: 50px;
+    padding: 20px;
+    justify-content: center;
+    align-content: start;
+}
+
+/* FİLM KARTI */
+.link {
+    text-decoration: none;
+    color: black;
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.poster {
+    width: 100%;
+    height: 400px;
+    background-color: lightgray;
+    border-radius: 20px;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
 }
 
+.poster > img {
+    display: block;
+    width: 100% !important;
+    height: 250px !important;
+    flex-shrink: 0;
+    object-fit:fill;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;  
+}
 
+.poster:hover {
+    opacity: 0.8;
+}
 
-.filmList{
-    background-color: #353535;
+/* FİLM BİLGİLERİ */
+.movieİnfo {
+    padding: 15px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     width: 100%;
-    min-height: 100vh;
-
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
 }
 
-.paginationList{
-   list-style: none;
-   display: flex;
-   justify-content: center;
-    gap: 35px;
+.MovieTitle {
+    width: 100%;
+    margin: 0 0 8px;
+    min-height: 44px;
+    max-height: 44px;
+    line-height: 22px;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
 }
-.pagination{
-    display: flex; 
+
+.MovieYear,
+.MoviePuan,
+.MovieType {
+    width: 100%;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.MovieType {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* SAYFALAMA */
+.pagination {
+    display: flex;
     justify-content: center;
     background-color: black;
-    
-
+    width: 100%;
+    overflow-x: auto;
 }
 
-.paginationItem{
-    width: 40px;
-    height: 40px;
+.paginationList {
+    list-style: none;
     display: flex;
     justify-content: center;
     align-items: center;
+    gap: 15px;
+    padding: 0 15px;
+    flex-wrap: wrap;
+}
+
+.paginationItem {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
     border-radius: 50%;
     background-color: #F9F9F9;
     color: #403d39;
     border: 1px solid #403d39;
+
     margin-top: 20px;
     margin-bottom: 20px;
+    cursor: pointer;
 }
-.paginationItem:hover{
+
+.paginationItem:hover {
     background-color: lightgray;
-
 }
 
+/* TABLET */
+@media (max-width: 1100px) {
+    .filterMenü {
+        width: 230px;
+        flex-basis: 230px;
+        padding: 15px;
+    }
 
+    .moviesList {
+        grid-template-columns: repeat(auto-fit, 230px);
+        gap: 30px;
+        padding: 20px;
+    }
+}
 
+/* KÜÇÜK TABLET */
+@media (max-width: 850px) {
+    .filterMenü {
+        width: 210px;
+        flex-basis: 210px;
+        gap: 25px;
+    }
 
+    .moviesList {
+        grid-template-columns: repeat(auto-fit, 220px);
+        gap: 25px;
+        padding: 20px 15px;
+    }
+}
 
+/* MOBİL VE TABLET */
+@media (max-width: 700px) {
+    .filmBar {
+        padding: 20px;
+        min-height: auto;
+    }
 
+    .searchBar {
+        flex: 1 1 100%;
+        width: 100%;
+        padding: 0;
+    }
 
+    .movies {
+        flex-direction: column;
+    }
 
+    .filterMenü {
+        position: relative;
+        top: auto;
+        width: 100%;
+        height: auto;
+        min-height: auto;
+        max-height: none;
+        flex: none;
+        overflow: visible;
+        padding: 20px;
+        gap: 25px;
+    }
 
+    .filterType {
+        max-height: 200px;
+    }
+
+    .sortChange {
+        width: 100%;
+    }
+
+    .yearAndRatingSort {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .yearSort,
+    .ratingSort {
+        margin-bottom: 0;
+        min-width: 0;
+    }
+
+    .moviesList {
+        width: 100%;
+        min-height: 100vh;
+        grid-template-columns: repeat(auto-fit, 220px);
+        gap: 25px;
+        padding: 25px 15px;
+    }
+}
+
+/* TELEFON */
+@media (max-width: 480px) {
+    .filmBar {
+        padding: 15px;
+        gap: 15px;
+    }
+
+    .filmBar h3 {
+        font-size: 20px;
+    }
+
+    .searchBar {
+        width: 100%;
+        flex-basis: 100%;
+    }
+
+    .filterMenü {
+        padding: 15px;
+        gap: 20px;
+    }
+
+    .filterMenü h3 {
+        font-size: 18px;
+    }
+
+    .yearAndRatingSort {
+        grid-template-columns: 1fr;
+    }
+
+    .yearSort,
+    .ratingSort {
+        width: 100%;
+    }
+
+    .moviesList {
+        grid-template-columns: minmax(0, 250px);
+        gap: 25px;
+        padding: 20px 12px;
+    }
+
+    .poster {
+        width: 100%;
+    }
+
+    .movieİnfo {
+        padding: 15px;
+    }
+
+    .paginationList {
+        gap: 8px;
+    }
+
+    .paginationItem {
+        width: 35px;
+        height: 35px;
+        font-size: 13px;
+    }
+}
+
+/* ÇOK DAR TELEFONLAR */
+@media (max-width: 320px) {
+    .filmBar h3 {
+        font-size: 18px;
+    }
+
+    .filterMenü {
+        padding: 12px;
+    }
+
+    .moviesList {
+        padding-inline: 8px;
+    }
+}

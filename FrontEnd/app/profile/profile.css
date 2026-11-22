@@ -1,6 +1,14 @@
-.signOut{
+
+
+
+* {
+    box-sizing: border-box;
+}
+
+.signOut {
     background-color: #222222;
     min-height: 100vh;
+    width: 100%;
     color: #F9F9F9;
     display: flex;
     justify-content: center;
@@ -8,180 +16,231 @@
     padding: 40px;
 }
 
-.formCard{
+
+.formCard {
     overflow: hidden;
     background-color: #343a40;
-    width:95%;
-    height: 750px;
+    width: 95%;
+    min-height: 750px;
     padding: 40px;
     border-radius: 20px;
     display: grid;
     grid-template-columns: 1fr 1fr;
+    gap: 30px;
 }
 
-.avatarImage{
-    border: 2px solid black;
-    border-radius: 100px;
-    background-color: #F9F9F9;
-    width: 150px;
-    height: 150px;
-    
-}
-.userInfoText{
+.userInfoText {
     display: flex;
     flex-direction: column;
     justify-content: center;
 }
 
-.userAvatar{
+.userAvatar {
     display: flex;
+    align-items: center;
     gap: 40px;
-    
 }
-.bio{
-    overflow-wrap: break-word;
+
+.avatarImage {
+    border: 2px solid black;
+    border-radius: 50%;
+    background-color: #F9F9F9;
+    width: 150px;
+    height: 150px;
+    flex-shrink: 0;
+    object-fit: cover;
+}
+
+.bio {
+    overflow-wrap: anywhere;
     margin-top: 20px;
-    width: 50%;
-    height: 100px;
+    width: 70%;
+    min-height: 100px;
 }
-.states{
-     
-    overflow: hidden; 
+
+
+.states {
     width: 100%;
     padding-inline: 20px;
-    height: 310px;
+    min-height: 310px;
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap : 10px;
-
-
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
 }
 
-.box{
-    
+.box {
+    min-width: 0;
     border-radius: 10px;
-    background-color:#22223b;
+    background-color: #22223b;
     border: 2px solid black;
     display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: column;
     gap: 30px;
-    text-align: center
-    
-}
-.boxText{
-    font-size: 30px;
-    font-weight: 600;
-}
-.signoutCard{
-    margin-top: 30px;
-    
-    display: flex;
-    justify-content: space-between;
-    
+    text-align: center;
+    padding: 15px 5px;
 }
 
-.SignOutButtonAndDesignButton{
+.boxText {
+    font-size: 30px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+
+.signoutCard {
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.SignOutButtonAndDesignButton {
     border: none;
     background-color: rgb(56, 56, 224);
     color: #F9F9F9;
     min-width: 150px;
-    min-height: 30px;
+    min-height: 40px;
+    padding: 8px 18px;
     border-radius: 50px;
+    transition: 0.2s;
 }
 
-.SignOutButtonAndDesignButton:hover{
-    opacity: 0.5;
+.SignOutButtonAndDesignButton:hover {
+    opacity: 0.7;
 }
 
-.accountCreateDate{
-  
+ 
+.accountCreateDate {
     width: 100%;
-    margin-top: 80px;
+    margin-top: 60px;
     display: flex;
-    gap:50px;
-    padding-inline : 15px;
+    flex-wrap: wrap;
+    gap: 30px;
+    padding-inline: 15px;
     font-size: 12px;
-
-
 }
 
-.date{
-    display: flex;
-    gap: 10px;
+.date {
+     display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #d1d5db;
 }
 
-
-.movieCard{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    border: 2px solid black;
-        
+.date p {
+    margin: 0;
 }
 
-.rightSide{
-    
+.date strong {
+    color: #F9F9F9;
+}
+
+.rightSide {
+    min-width: 0;
     min-height: 100%;
 }
 
-.recomment{
+.recomment {
     background-color: #22223b;
-    overflow: hidden;
-    height: 90%;
+    min-height: 90%;
+    max-height: 700px;
     padding: 20px;
-    overflow-y: scroll;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 10px;
     border-radius: 10px;
 }
 
-.posterCards{
-    background-color: pink;
-    height: 100%;
-}
-
-.posterImg{
-    min-height: 100%;
-}
-.recoHeader{
+.recoHeader {
     display: flex;
     justify-content: center;
-    border-bottom: 2px solid  white;
-
-
+    text-align: center;
+    border-bottom: 2px solid white;
+    padding-bottom: 12px;
 }
-
-
-.movieInfo{
+.movieList {
     display: flex;
     flex-direction: column;
-    padding-block: 10px;
-    font-size: 13px;
-    gap:20px;
-    color: #F9F9F9;
-    
-    
+    gap: 15px;
+    width: 100%;
 }
 
-.modalBody{
+.movieCard {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 10px;
+    border: 2px solid black;
+    border-radius: 10px;
+    overflow-y: auto;
+    min-width: 0;
+}
+
+.posterCards {
+    background-color: pink;
+    min-width: 0;
+    min-height: 180px;
+}
+
+.posterImg {
+    width: 100%;
+    height: 100%;
+    
+    object-fit: fill;
+}
+
+.movieInfo {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10px;
+    font-size: 13px;
+    gap: 15px;
+    color: #F9F9F9;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+.modalBody {
     background-color: #222222;
     display: flex;
     flex-direction: column;
     gap: 20px;
+    padding: 25px;
 }
 
-.modalInput{
+.modalInput {
     border: 2px solid black;
-    width: 50%;
-    padding-inline: 10px;
+    width: 100%;
+    padding: 10px;
     border-radius: 5px;
-    height: 40px;
+    min-height: 40px;
+    outline: none;
 }
-.loading{
-        position: fixed;
+
+.modalInput:focus {
+    border-color: rgb(56, 56, 224);
+}
+
+
+
+.DesignAlert {
+    width: min(50%, 500px);
+    z-index: 9999;
+    position: fixed;
+    top: 20px;
+    left: 10px;
+}
+
+
+
+.loading {
+    position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.6);
     display: flex;
@@ -192,12 +251,224 @@
     z-index: 9999;
 }
 
-.DesignAlert{
-    width: 50%;
-    z-index: 9999;
-    position: absolute;
-    top:110px;
-    left: 10px;
-    
+
+
+@media (max-width: 1100px) {
+
+    .signOut {
+        padding: 25px;
+    }
+
+    .formCard {
+        width: 100%;
+        padding: 25px;
+        gap: 20px;
+    }
+
+    .userAvatar {
+        gap: 20px;
+    }
+
+    .avatarImage {
+        width: 120px;
+        height: 120px;
+    }
+
+    .states {
+        padding-inline: 5px;
+    }
+
+    .boxText {
+        font-size: 23px;
+    }
+
+    .recomment {
+        padding: 12px;
+    }
+
+    .movieCard {
+        grid-template-columns: 1fr;
+    }
+
+    .posterCards {
+        height: 200px;
+    }
+
+    .posterImg {
+        height: 100%;
+    }
 }
 
+
+
+@media (max-width: 768px) {
+
+    .signOut {
+        padding: 15px;
+        align-items: flex-start;
+    }
+
+    .formCard {
+        width: 100%;
+        min-height: auto;
+        padding: 20px;
+        grid-template-columns: 1fr;
+        gap: 35px;
+        border-radius: 15px;
+    }
+
+    .userInfoText {
+        width: 100%;
+    }
+
+    .userAvatar {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 15px;
+    }
+
+    .avatarImage {
+        width: 125px;
+        height: 125px;
+    }
+
+    .bio {
+        width: 100%;
+        min-height: auto;
+        margin-top: 15px;
+        text-align: center;
+    }
+
+    .states {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        min-height: 150px;
+        height: auto;
+        padding: 0;
+        gap: 7px;
+    }
+
+    .box {
+        min-height: 120px;
+        gap: 15px;
+        padding: 10px 4px;
+    }
+
+    .boxText {
+        font-size: 21px;
+    }
+
+    .signoutCard {
+        margin-top: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .SignOutButtonAndDesignButton {
+        min-width: 130px;
+    }
+
+    .accountCreateDate {
+         width: 100%;
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 0 15px;
+    font-size: 13px;
+}
+
+    .rightSide {
+        width: 100%;
+    }
+
+    .recomment {
+        max-height: 600px;
+        min-height: 300px;
+        padding: 15px;
+    }
+
+    .movieCard {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .posterCards {
+        height: 180px;
+    }
+
+    .posterImg {
+        height: 100%;
+        min-height: 100%;
+    }
+
+    .movieInfo {
+        font-size: 12px;
+        gap: 10px;
+        padding: 8px;
+    }
+
+    .DesignAlert {
+        width: calc(100% - 20px);
+        left: 10px;
+        top: 10px;
+    }
+
+}
+
+
+@media (max-width: 400px) {
+
+    .signOut {
+        padding: 8px;
+    }
+
+    .formCard {
+        padding: 15px;
+    }
+
+    .states {
+        grid-template-columns: 1fr;
+    }
+
+    .box {
+        min-height: 90px;
+        flex-direction: row;
+        gap: 15px;
+    }
+
+    .boxText {
+        font-size: 20px;
+    }
+
+    .movieCard {
+        grid-template-columns: 1fr;
+    }
+
+    .posterCards {
+        height: 220px;
+    }
+
+    .posterImg {
+        height: 100%;
+    }
+
+    .movieInfo {
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    .accountCreateDate {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .signoutCard {
+        flex-direction: column;
+    }
+
+    .SignOutButtonAndDesignButton {
+        width: 100%;
+    }
+
+}

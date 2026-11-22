@@ -1,258 +1,574 @@
-.movieDetail{
-    background-color: aliceblue;
+
+/* GENEL TASARIM */
+.movieDetail {
+    background-color: #111827;
+    color: #f3f4f6;
     width: 100%;
     min-height: 100vh;
-    padding: 20px;
+    padding: 35px 5%;
     display: flex;
     flex-direction: column;
+    gap: 35px;
 }
-.cardDetail{
-    background-color: aliceblue;
+
+/* FİLM DETAY ALANI */
+.cardDetail {
+    background-color: #1f2937;
     width: 100%;
-    min-height: 300px;
-    padding: 40px;
+    min-height: 400px;
+    padding: 35px;
     display: flex;
-    gap: 30px;
+    gap: 40px;
+    border-radius: 18px;
+    align-items: flex-start;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
 }
 
-.posterDetails{
+/* POSTER */
+.posterDetails {
     display: flex;
     flex-direction: column;
-    background-color: #212529;
+    background-color: #111827;
     padding: 20px;
-    gap: 50px;
-    color: #f9F9F9;
-    height: 750px;
-}
-.posterImgDetail{
-    border-radius: 18px;
-    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    gap: 20px;
+    color: #f9f9f9;
+    width: 300px;
+    flex-shrink: 0;
+    border-radius: 15px;
+    height: auto;
 }
 
-.movieProperty{
-   
-    min-height: 200px;
+.posterImgDetail {
+    width: 100%;
+    height: auto;
+    max-height: 450px;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.4);
 }
-.textList{
+
+/* FİLM BİLGİLERİ */
+.movieProperty {
+    flex: 1;
+    min-width: 0;
+    min-height: 200px;
+    padding: 15px 10px;
+}
+
+.textList {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 25px;
-    font-weight: 600;
-    font-size: 18px;
+    gap: 22px;
+    font-weight: 500;
+    font-size: 16px;
+    color: #d1d5db;
 }
 
-.likeAndPopuler{
+.textList li {
+    line-height: 1.6;
+}
+
+/* BEĞENİ VE POPÜLERLİK */
+.likeAndPopuler {
     display: flex;
     gap: 20px;
     align-items: center;
-    justify-content: right;
-    
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
 }
-.RatingHeader{
-    margin-top: 25px;
-}
-.likeButton{
+
+.likeButton {
     display: flex;
-    gap: 15px;
-
+    gap: 18px;
+    align-items: center;
 }
 
-
-
-.buttons{
+.buttons {
     background-color: transparent;
     border: none;
     cursor: pointer;
+    color: #f9fafb;
+    transition: 0.2s ease;
 }
 
-.watchListButton{
-    background-color: #212529;
-    color: #f9F9F9;
+.buttons:hover {
+    transform: scale(1.12);
+}
+
+.watchListButton {
+    background-color: #2563eb;
+    color: #fff;
     border: none;
-    padding: 10px 20px;
-    border-radius: 10px;
+    padding: 12px 20px;
+    border-radius: 9px;
     cursor: pointer;
-}
-.watchListButton:hover{
-    background-color: lightgray;
-    color: #212529;
-
-}
-
-.SimilarMovies{
-    background-color: #212529;
-    min-height: 100vh;
-    color: #f9F9F9;
-    padding: 40px;
-}
-
-.similarMoviesList{
-    display: flex;
-    gap: 30px;
-    justify-content: center;
-    background-color:#212529;
-    overflow: hidden;
-    overflow-x: auto;
-    padding: 20px;
-    
-}
-
-.movieCardSimilar{
-    width: 300px;
-    height: 400px;
-    background-Color : lightgray;
-    border-radius: 20px;
-    border-radius: 18px;
-    overflow: hidden;
-    
-    
-}
-
-.similarMoviesText{
-    color:#212529;
     font-weight: 600;
-    min-height: 230px;
-    padding: 15px;
-    
-   
+    transition: 0.2s ease;
 }
-.similarMoviesUL{
 
+.watchListButton:hover {
+    background-color: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+/* PUANLAMA */
+.RatingHeader {
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.RatingHeader h2,
+.RatingHeader h3 {
+    font-size: 20px;
+}
+
+.ratingStar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.ratingStar button {
+    transition: 0.2s ease;
+}
+
+.ratingStar button:hover {
+    transform: scale(1.2);
+}
+
+/* BENZER FİLMLER */
+.SimilarMovies {
+    background-color: #1f2937;
+    min-height: 400px;
+    color: #f9f9f9;
+    padding: 35px;
+    border-radius: 18px;
+}
+
+.similarMoviesList {
+    display: flex;
+    gap: 25px;
+    justify-content: flex-start;
+    background-color: transparent;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 20px 5px;
+    scroll-behavior: smooth;
+}
+
+.similarMoviesList::-webkit-scrollbar {
+    height: 7px;
+}
+
+.similarMoviesList::-webkit-scrollbar-thumb {
+    background-color: #4b5563;
+    border-radius: 10px;
+}
+
+.movieCardSimilar {
+    width: 230px;
+    min-width: 230px;
+    height: 370px;
+    background-color: #374151;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: 0.25s ease;
+}
+
+.movieCardSimilar:hover {
+    transform: translateY(-6px);
+}
+
+.movieCardSimilar img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.similarMoviesText {
+    color: #f3f4f6;
+    font-weight: 500;
+    min-height: 150px;
+    padding: 15px;
+}
+
+.similarMoviesUL {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    
+    gap: 12px;
 }
 
-.scoreGraph{
-    background-color: #353535;
+/* PUAN GRAFİĞİ */
+.scoreGraph {
+    background-color: #1f2937;
     padding: 25px;
-    color: whitesmoke;
-}
-
-.comments{
-    margin-top : 30px;
-    padding: 15px;
-    
-}
-
-
-
-.commentContext{
-    padding: 15px;
-    height: 100%;
-    color: black;
-    
-}
-
-.users{
-    padding: 25px;
-    color: black;
-    border: 2px solid black;
-    border-radius: 5px;
-    background-color: lightgray;
-    
-}
-
-.otherCommentRes{
-    background-color: lightgray;
-    width: 50%;
-    padding-left: 50px;    
-}
-
-.commentCard{
-    background-color: #353535;
-    width: 100%;
-    min-height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 20px;
-    padding: 40px;
-}
-
-.Card{
-    background-color: #353535;;
-    width: 100%;
-    min-height: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;    
-}
-
-.commentDate{
-    font-weight: 600;
-    display: flex;
-    justify-content: left;
-    align-items: center;
-    opacity: 0.5;
-    
-    
-    
-    
-}
-.commentLike{
-    
-    display: flex;
-    justify-content: right;
-}
-
-.commentRes{
-    
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-
-
-.responseButton{
-    padding: 15px;
-    height: 30px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border: none;
+    color: #f9fafb;
     border-radius: 15px;
-    color: white;
-    background-color: #353535;
+    overflow: hidden;
 }
 
-.responseInput{
-    padding: 10px;
+.distributionGraph {
+    width: 100%;
+    max-width: 550px;
+    overflow-x: auto;
+}
+
+/* YORUMLAR */
+.comments {
+    margin-top: 30px;
+    padding: 15px 0;
+}
+
+.commentHeader {
+    margin-bottom: 20px;
+}
+
+.commentHeader h2 {
+    font-size: 25px;
+    color: #f9fafb;
+}
+
+.commentContext {
+    padding: 15px 0;
+    color: #1f2937;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.users {
+    padding: 22px;
+    color: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 12px;
+    background-color: #f3f4f6;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.user {
     display: flex;
     align-items: center;
-    margin-bottom: 40px;
-}
-
-.commentWriteCard{
-    
-    padding: 30px;
-    background-color:#D3D3D3;
-    display: flex;
-    justify-content: center;
-    gap: 80px;
+    gap: 12px;
     flex-wrap: wrap;
 }
-.ComInput{
-    min-width: 50%;
-    height: 35px;
-    border-radius: 10px;
-    border: none;
-    padding-inline: 15px;
-    padding-block: 5px;
+
+.user h3 {
+    font-size: 16px;
 }
 
-.comButton{
-    border: none;
-    width: 100px;
+.otherCommentRes {
+    background-color: #e5e7eb;
+    width: 100%;
+    padding: 15px;
     border-radius: 10px;
-    background-color: #0466c8;
-    color: #F9F9F9;
-    
+    margin-top: 15px;
+    box-sizing: border-box;
 }
-.comButton:hover{
-    opacity: 0.8;
+
+.otherCommentRes > div {
+    padding: 12px;
+    border-bottom: 1px solid #d1d5db;
+}
+
+.otherCommentRes img {
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 10px;
+}
+
+.commentCard {
+    background-color: #1f2937;
+    width: 100%;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 25px;
+    border-radius: 15px;
+    box-sizing: border-box;
+}
+
+.Card {
+    background-color: transparent;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.commentDate {
+    font-weight: 600;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    opacity: 0.6;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.commentLike {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.commentRes {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.response {
+    flex: 1;
+    min-width: 0;
+}
+
+.responseInput {
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 0;
+    width: 100%;
+    min-height: 45px;
+    height: auto;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+.responseButton {
+    padding: 12px 20px;
+    min-height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    border-radius: 9px;
+    color: white;
+    background-color: #2563eb;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.responseButton:hover {
+    background-color: #1d4ed8;
+}
+
+.MyComment {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.MyComment button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #374151;
+}
+
+.commentWriteCard {
+    padding: 25px;
+    background-color: #374151;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    border-radius: 12px;
+}
+
+.ComInput {
+    flex: 1;
+    min-width: 50%;
+    height: 45px;
+    border-radius: 9px;
+    border: none;
+    padding-inline: 15px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.comButton {
+    border: none;
+    width: 110px;
+    min-height: 45px;
+    border-radius: 9px;
+    background-color: #2563eb;
+    color: #f9f9f9;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.comButton:hover {
+    background-color: #1d4ed8;
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+
+    .movieDetail {
+        padding: 25px 3%;
+    }
+
+    .cardDetail {
+        padding: 25px;
+        gap: 25px;
+    }
+
+    .posterDetails {
+        width: 250px;
+    }
+
+    .textList {
+        font-size: 15px;
+        gap: 17px;
+    }
+
+    .SimilarMovies {
+        padding: 25px;
+    }
+
+    .commentCard {
+        padding: 20px;
+    }
+}
+
+/* MOBİL */
+@media (max-width: 600px) {
+
+    .movieDetail {
+        padding: 15px 12px;
+        gap: 20px;
+    }
+
+    .cardDetail {
+        flex-direction: column;
+        padding: 18px;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .posterDetails {
+        width: 100%;
+        max-width: 300px;
+        padding: 12px;
+        gap: 15px;
+    }
+
+    .posterImgDetail {
+        max-height: 420px;
+    }
+
+    .movieProperty {
+        width: 100%;
+        padding: 10px 0;
+    }
+
+    .textList {
+        font-size: 14px;
+        gap: 15px;
+    }
+
+    .likeAndPopuler {
+        justify-content: flex-start;
+        gap: 15px;
+    }
+
+    .watchListButton {
+        padding: 11px 14px;
+        font-size: 13px;
+    }
+
+    .RatingHeader h2 {
+        font-size: 17px;
+    }
+
+    .SimilarMovies {
+        padding: 18px;
+        min-height: auto;
+    }
+
+    .similarMoviesList {
+        gap: 15px;
+        padding: 15px 0;
+    }
+
+    .movieCardSimilar {
+        min-width: 175px;
+        width: 175px;
+        height: 320px;
+    }
+
+    .movieCardSimilar img {
+        height: 170px;
+    }
+
+    .similarMoviesText {
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    .scoreGraph {
+        padding: 15px;
+    }
+
+    .distributionGraph {
+        max-width: 100%;
+    }
+
+    .comments {
+        padding: 5px 0;
+    }
+
+    .commentCard {
+        padding: 12px;
+        gap: 15px;
+    }
+
+    .users {
+        padding: 15px;
+    }
+
+    .commentContext {
+        padding: 12px 0;
+        font-size: 14px;
+    }
+
+    .commentRes {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .response {
+        width: 100%;
+    }
+
+    .responseButton {
+        width: 100%;
+    }
+
+    .commentWriteCard {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .ComInput {
+        width: 100%;
+        min-width: 100%;
+        flex: none;
+    }
+
+    .comButton {
+        width: 100%;
+    }
+
+    .otherCommentRes {
+        padding: 10px;
+    }
 }

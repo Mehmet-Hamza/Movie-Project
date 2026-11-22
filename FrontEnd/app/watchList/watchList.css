@@ -1,45 +1,116 @@
-
-
-.movieİnfo{
-padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    width: 100%;
-    min-width: 0; 
-    overflow: hidden;
-}
-
-.cards{
-    width: 100%;
-    height: 400px;
-    background-Color : lightgray;
-    border-radius: 20px;
-}
-
-.body{
-    background-color: #353535;
-    min-height: 100vh;
-    flex : 1;
+* {
     box-sizing: border-box;
-    display: grid;
-    padding: 20px;
-    grid-template-columns: repeat(auto-fit, minmax(250px,250px));
-    gap: 50px;
-    justify-content: center;
 }
-.header{
-     background-color: #403d39;
+
+.watchList {
+    width: 100%;
+    min-height: 100vh;
+    background-color: #353535;
+}
+
+.header {
+    background-color: #403d39;
     display: flex;
     justify-content: space-between;
     min-height: 100px;
     align-items: center;
     padding-inline: 40px;
-    
+    color: white;
 }
-.watchList{
-    width: 100%;
-    min-height: 100vh;
-    background-color: #353535;
 
+.body {
+    background-color: #353535;
+    min-height: 100vh;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 250px));
+    gap: 30px;
+    justify-content: center;
+    padding: 30px;
+}
+
+.cards {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    height: 350px;
+    background-color: lightgray;
+    border-radius: 20px;
+    overflow: hidden;
+    text-decoration: none;
+    color: #222;
+    transition: transform 0.2s;
+}
+
+.cards:hover {
+    transform: translateY(-5px);
+}
+
+.watchPoster {
+    display: block;
+    width: 100%;
+    height: 180px;
+    object-fit: fill;
+}
+
+.movieİnfo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+    padding: 20px;
+    overflow-wrap: anywhere;
+    gap: 8px;
+}
+
+.movieİnfo p,
+.movieİnfo h4 {
+    margin: 0;
+}
+
+.MovieTitle {
+    font-size: 18px;
+}
+
+.MovieYear,
+.MoviePuan,
+.MovieType {
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .header {
+        padding-inline: 20px;
+        min-height: 80px;
+    }
+
+    .body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+        padding: 15px;
+    }
+
+    .cards {
+        min-height: 330px;
+    }
+
+    .watchPoster {
+        height: 160px;
+    }
+
+    .movieİnfo {
+        padding: 12px;
+    }
+
+    .MovieTitle {
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 350px) {
+    .body {
+        grid-template-columns: 1fr;
+    }
 }

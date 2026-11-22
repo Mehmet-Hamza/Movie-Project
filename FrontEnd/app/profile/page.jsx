@@ -118,7 +118,7 @@ export default async function Profile({gettingData}) {
                         <h2>Senin İçin Öneriler</h2>
                     </div>
                     
-                    <div className="movieCard">
+                    <div className="movieList">
                         {recommentData.map((item, index) =>{
                             return(
                                 <LoadingLink key={index} href={`/movie/${item.id}`}><div key={index} className="movieCard">

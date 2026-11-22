@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import {useRouter , useSearchParams} from "next/navigation"
 
 
+
 export default function Movies({allData, genreList}){
 
     const router = useRouter();
@@ -355,12 +356,12 @@ useEffect(() => {
                    
                    return(
                    <LoadingLink className="link" href = {`/movie/${item.id}`} key = {index}><div className="poster">
-                    <Image  src={item.posterUrl} alt="poster" width={350} height={175} style={{ width: "100%", height: "180px", borderTopLeftRadius :'20px', borderTopRightRadius : '20px'}}/>
+                    <Image  src={item.posterUrl} alt="poster" width={800} height={175} />
                     {/*Image Location */}
                     
                    
                         <div className="movieİnfo">
-                            <h4 className="MovieTitle">{item.title}</h4>
+                            <h4  className="MovieTitle">{item.title}</h4>
                             <p className="MovieYear">{item.year}</p>
                             <p className="MoviePuan">{item.rating}</p>
                             <p className="MovieType">{item?.genreDetails.map(g => g.nameTr).join(" , ")}</p>

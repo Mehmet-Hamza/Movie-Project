@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import Swal from 'sweetalert2'
 import { redirect  } from 'next/navigation';
 import { useRouter } from 'next/navigation';
+import { ResponsiveContainer } from "recharts";
 
 export default function ScoreGraphic({distribution, id, similarMovies, liked , token, populated , watchList, myRating , dataComment, user}) {
 
@@ -306,13 +307,15 @@ const popularButton = async () => {
 
             return(
             <>
-                <div className="distributionGraph">
-                    <BarChart width={500} height={300} data={distribution}>
-                        <Bar dataKey="count" fill="#8884d8" name="Oy Sayısı" />
+               <div className="distributionGraph">
+                    <ResponsiveContainer width="100%" height={300}>
+                        <BarChart data={distribution}>
+                            <Bar dataKey="count" fill="#3b82f6" name="Oy Sayısı" />
                             <XAxis dataKey="score" />
                             <YAxis />
-                        <Tooltip />
-                    </BarChart>
+                            <Tooltip />
+                        </BarChart>
+                    </ResponsiveContainer>
                 </div>
             
             <div className="likeAndPopuler">

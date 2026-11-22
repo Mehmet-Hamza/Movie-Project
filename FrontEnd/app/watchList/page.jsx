@@ -20,28 +20,38 @@ export default async function watchList(){
 
     const data = await getMovies.json()
     console.log(data)
-    return(
-        <div className="watchList">
-            <div className="header">
-                <h2>İzleme Listem</h2>
-            </div>
-
-            <div className="body" style={{width : "100%", minHeight : '100vh', padding : '25px', display : "grid", gridTemplateColumns : "1fr 1fr 1fr 1fr"}}>
-                {data.data.map((item, index) => {
-                    return(
-                    <LoadingLink href= {`/movie/${item.id}`}key = {index} className="cards">
-                        <Image  src={item.posterUrl} width={100} height={100} alt="watchListPhoto" style={{ width: "100%", height: "180px", borderTopLeftRadius :'20px', borderTopRightRadius : '20px'}}/>
-
-                        <div className="movieİnfo">
-                            <h4 className="MovieTitle">{item.title}</h4>
-                            <p className="MovieYear">{item.year}</p>
-                            <p className="MoviePuan">{item.rating}</p>
-                            <p className="MovieType">{item?.genreDetails.map(g => g.nameTr).join(" , ")}</p>
-                        </div>
-                    </LoadingLink>
-                    )
-                })}
-            </div>
+   return (
+    <div className="watchList">
+        <div className="header">
+            <h2>İzleme Listem</h2>
         </div>
-    )
+
+        <div className="body">
+            {data.data.map((item) => (
+                <LoadingLink
+                    href={`/movie/${item.id}`}
+                    key={item.id}
+                    className="cards"
+                >
+                    <Image
+                        src={item.posterUrl}
+                        width={250}
+                        height={180}
+                        alt="watchListPhoto"
+                        className="watchPoster"
+                    />
+
+                    <div className="movieİnfo">
+                        <h4 className="MovieTitle">{item.title}</h4>
+                        <p className="MovieYear">{item.year}</p>
+                        <p className="MoviePuan">{item.rating}</p>
+                        <p className="MovieType">
+                            {item?.genreDetails.map(g => g.nameTr).join(" , ")}
+                        </p>
+                    </div>
+                </LoadingLink>
+            ))}
+        </div>
+    </div>
+);
 }
