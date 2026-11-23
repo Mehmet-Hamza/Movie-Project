@@ -110,6 +110,8 @@ img {
     border-radius: 10px;
     position: relative;
     z-index: 10;
+    object-fit: fill;
+    padding-bottom: 20px;
 }
 
 .sliderImg:hover {
@@ -340,12 +342,16 @@ img {
 
 .Title{
     color: white;
+    padding-left: 35px;
 
 }
 
 /* TABLET */
 
 @media screen and (max-width: 1024px) {
+    .Title{
+        padding-right: 85px;
+    }
 
     .categoryCard {
         gap: 55px;
@@ -370,6 +376,10 @@ img {
 
     .dialog-Text {
         font-size: 2rem;
+    }
+    .sliderImg{
+        width: 250px;
+        height: 250px;
     }
 }
 
@@ -408,8 +418,10 @@ img {
     }
 
     .sliderImg {
-        width: 280px;
-        height: 280px;
+        width: 220px;
+        height: 200px;
+        padding-bottom: 20px;
+        
     }
 
     .dialog-Text {

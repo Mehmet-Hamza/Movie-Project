@@ -6,12 +6,12 @@
     "password": "$2a$10$EJS88uRXz13rp/DVL93RVePxrWNODGmcvFNgMas.RGnvwyP52sFGa",
     "fullName": "site Yöneticisi",
     "avatar": "https://api.dicebear.com/9.x/avataaars/svg?seed=admin",
-    "bio": "Test",
+    "bio": "test2",
     "role": "user",
     "isActive": true,
     "createdAt": "2024-05-10T19:43:23.000Z",
-    "lastLoginAt": "2026-11-18T18:10:45.341Z",
-    "updatedAt": "2026-11-18T18:10:45.341Z"
+    "lastLoginAt": "2026-11-23T13:36:13.275Z",
+    "updatedAt": "2026-11-23T13:37:15.384Z"
   },
   {
     "id": "us_002",

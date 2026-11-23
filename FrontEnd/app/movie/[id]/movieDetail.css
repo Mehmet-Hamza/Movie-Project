@@ -198,7 +198,23 @@
     list-style: none;
     display: flex;
     flex-direction: column;
+    align-items: start;
+    
     gap: 12px;
+        
+}
+.TextMovies{
+
+font-size: 12px;
+}
+
+.textHead{
+    
+    font-size: 20px;
+    max-width: 150px; /* veya sabit genişlik */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* PUAN GRAFİĞİ */
@@ -411,6 +427,7 @@
 
 /* TABLET */
 @media (max-width: 900px) {
+    
 
     .movieDetail {
         padding: 25px 3%;
@@ -437,6 +454,7 @@
     .commentCard {
         padding: 20px;
     }
+    
 }
 
 /* MOBİL */

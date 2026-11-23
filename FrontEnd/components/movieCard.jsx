@@ -69,7 +69,7 @@ useEffect(() => {
 
 
             <div className="header-text-card">
-          <h2 style={{position : 'relative' , zIndex : '10'}}>Öne Çıkan Filmler</h2>
+          <h2 style={{position : 'relative' , zIndex : '10', fontWeight : '600'}}>Öne Çıkan Filmler</h2>
         </div>
 
           <div>
@@ -78,7 +78,7 @@ useEffect(() => {
 
               )}
               <div className="dialog-Text">
-                  <p>{`${movie[index]?.title} - ${movie[index]?.year}`}</p>
+                  <p>{`${movie[index]?.title}`}</p>
                   
               </div>
           </div>
@@ -87,7 +87,7 @@ useEffect(() => {
         <div className="films">
           <div className="popularFilms">
                     <div className="films-text">
-                        <h3>Popüler Fİlmler</h3>
+                        <h3>Popüler Filmler</h3>
                     </div>
                           <div  className="filmCard">
                               <ul className="filmRow">

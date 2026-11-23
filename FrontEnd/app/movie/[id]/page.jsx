@@ -120,14 +120,14 @@ const filmsData = resMove.data.data;
                         return(
                         <LoadingLink key={index} href={`/movie/${item.id}`}><div className="movieCardSimilar" >
 
-                                <Image style={{borderTopLeftRadius : '18px', borderTopRightRadius : '18px'}} src={item.posterUrl} width={300} height={180} alt="similarMovies"/>
+                                <Image style={{borderTopLeftRadius : '18px', borderTopRightRadius : '18px', objectFit : 'fill'}} src={item.posterUrl} width={300} height={180} alt="similarMovies"/>
 
                                 <div className="similarMoviesText">
                                     <ul className="similarMoviesUL">
-                                        <li><h3>{item.title}</h3></li>
-                                        <li>{item.year}</li>
-                                        <li>{item.rating}</li>
-                                        <li>{item?.genreDetails.map(genre => {
+                                        <li className="TextMovies"><h3 className="textHead">{item.title}</h3></li>
+                                        <li className="TextMovies">{item.year}</li>
+                                        <li className="TextMovies">{item.rating}</li>
+                                        <li className="TextMovies">{item?.genreDetails.map(genre => {
                                             return(
                                             genre.nameTr
                                             )
