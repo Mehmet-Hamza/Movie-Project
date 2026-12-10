@@ -15,10 +15,10 @@ export default function Error({ reset }) {
     }
 
     return (
-        <div style={{width : '100%', height : '100vh' , backgroundColor : '#282828', color : 'white', display : 'flex', flexDirection : 'column', justifyContent : 'center', alignItems : 'center', fontSize : '20px'}} className="errorPage">
+        <div className="errorPage">
             <h2>Bir şeyler ters gitti</h2>
             <p>Sayfa yüklenemedi. Lütfen tekrar dene.</p>
-            <button className="ErrorBtn" style={{border : 'none', backgroundColor : 'F9F9F9' , padding : '15px', borderRadius : '15px'}} onClick={retry}>Tekrar Dene</button>
+            <button className="ErrorBtn" onClick={retry}>Tekrar Dene</button>
         </div>
     )
 }

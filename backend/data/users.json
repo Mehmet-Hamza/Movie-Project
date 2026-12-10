@@ -6,12 +6,12 @@
     "password": "$2a$10$EJS88uRXz13rp/DVL93RVePxrWNODGmcvFNgMas.RGnvwyP52sFGa",
     "fullName": "site Yöneticisi",
     "avatar": "https://api.dicebear.com/9.x/avataaars/svg?seed=admin",
-    "bio": "test2",
+    "bio": "test",
     "role": "user",
     "isActive": true,
     "createdAt": "2024-05-10T19:43:23.000Z",
-    "lastLoginAt": "2026-11-23T13:36:13.275Z",
-    "updatedAt": "2026-11-23T13:37:15.384Z"
+    "lastLoginAt": "2026-12-10T18:29:58.954Z",
+    "updatedAt": "2026-12-10T18:29:58.954Z"
   },
   {
     "id": "us_002",
@@ -24,8 +24,8 @@
     "role": "user",
     "isActive": true,
     "createdAt": "2025-04-26T20:45:06.000Z",
-    "lastLoginAt": "2026-10-01T14:55:37.214Z",
-    "updatedAt": "2026-10-01T14:55:37.214Z"
+    "lastLoginAt": "2026-12-10T18:22:42.231Z",
+    "updatedAt": "2026-12-10T18:22:42.231Z"
   },
   {
     "id": "us_003",
@@ -585,5 +585,33 @@
     "createdAt": "2026-10-11T12:29:31.964Z",
     "updatedAt": "2026-11-10T07:01:43.971Z",
     "lastLoginAt": "2026-11-10T07:01:43.971Z"
+  },
+  {
+    "id": "us_1f760d7a74a3",
+    "username": "memo",
+    "email": "memo11@gmail.com",
+    "password": "$2a$10$hZasobtXkjRqYYAExeh5yuOzeKIV3jKy/h4CRJOB815HU0B4gj06m",
+    "fullName": "mehmet hamza",
+    "avatar": "https://api.dicebear.com/9.x/avataaars/svg?seed=memo",
+    "bio": "",
+    "role": "user",
+    "isActive": true,
+    "createdAt": "2026-12-08T13:36:31.282Z",
+    "updatedAt": "2026-12-08T13:37:22.056Z",
+    "lastLoginAt": "2026-12-08T13:37:22.056Z"
+  },
+  {
+    "id": "us_516da632e419",
+    "username": "mehmet hamza",
+    "email": "hamzamehmet85@icloud.com",
+    "password": "$2a$10$FdC2QxvX/OeCVrUYnxPA5uH9LguaGSL0hEtLMHRlPh9dCFNsn9ImW",
+    "fullName": "Mehmet Hamza Aslan",
+    "avatar": "https://api.dicebear.com/9.x/avataaars/svg?seed=mehmet%20hamza",
+    "bio": "Stop Dreaming , Start Living",
+    "role": "user",
+    "isActive": true,
+    "createdAt": "2026-12-09T11:08:06.248Z",
+    "updatedAt": "2026-12-09T11:09:25.290Z",
+    "lastLoginAt": "2026-12-09T11:08:28.264Z"
   }
 ]

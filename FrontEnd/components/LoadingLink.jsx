@@ -12,7 +12,7 @@ export default function LoadingLink({ href, children, className }) {
     return (
         <>
             <Link
-                style={{textDecoration : 'none', color : 'black'}}
+                style={{textDecoration : 'none', color : 'inherit'}}
                 href={href}
                 className={className}
                 onClick={(e) => {

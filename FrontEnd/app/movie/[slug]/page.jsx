@@ -1,80 +1,99 @@
 import axios from "axios"
 import Image from "next/image"
-import styles from "./movieDetail.css"
+import "./movieDetail.css"
 import ScoreGraphic from "./scoreGraph"
 import LoadingLink from "@/components/LoadingLink.jsx"
 import { cookies } from "next/headers"
+import { notFound, permanentRedirect } from "next/navigation"
 
+const API = "http://localhost:4000/api"
 
+// Filmi slug ile (ya da eski linkler için id ile) getirir.
+// fetch kullandığımız için Next.js aynı isteği generateMetadata ve sayfa arasında
+// tekrar atmaz (memoization), backend'e tek istek gider.
+async function getMovie(slugOrId) {
+    const res = await fetch(`${API}/movies/${encodeURIComponent(slugOrId)}`)
+    if (!res.ok) return null
+    const json = await res.json()
+    return json.data
+}
+
+// SEO: her film için sekme başlığı, açıklama ve paylaşım önizlemesi
+export async function generateMetadata({ params }) {
+    const { slug } = await params
+    const film = await getMovie(slug)
+    if (!film) return { title: "Film bulunamadı" }
+
+    // Google açıklamada yaklaşık 155-160 karakter gösterir
+    const description = film.overview?.length > 155
+        ? film.overview.slice(0, 155).trim() + "…"
+        : film.overview
+
+    return {
+        title: `${film.title} (${film.year})`,
+        description,
+        alternates: {
+            canonical: `/movie/${film.slug}`,
+        },
+        openGraph: {
+            title: `${film.title} (${film.year})`,
+            description,
+            url: `/movie/${film.slug}`,
+            type: "video.movie",
+            images: film.posterUrl ? [{ url: film.posterUrl, alt: `${film.title} afişi` }] : [],
+        },
+    }
+}
 
 
 export default async function movieDetail({params}) {
-   
-   
-    const {id} = await params;
+
+    const { slug } = await params;
+
+    const film = await getMovie(slug);
+
+    // Böyle bir film yoksa 404 sayfası
+    if (!film) notFound();
+
+    // Eski link (/movie/mv_049) ya da yanlış yazılmış slug ile gelindiyse
+    // doğru adrese kalıcı (308) yönlendir. Böylece her filmin tek bir adresi olur.
+    if (slug !== film.slug) permanentRedirect(`/movie/${film.slug}`);
+
+    // Backend'in diğer uç noktaları için filmin gerçek id'sini kullanıyoruz
+    const id = film.id;
 
     const store = await cookies()
     const token = store.get("token")?.value ?? null
     const user = store.get("name")?.value ?? null
 
-    
-
-
-    const res = await axios.get(`http://localhost:4000/api/movies/${id}/`);
-    const film = await res.data.data;
-
     const date = new Date(film.runtime);
 
-    const ScorGraph = await axios.get(`http://localhost:4000/api/movies/${id}/ratings`);
-        console.log(ScorGraph.data.data)
+    const ScorGraph = await axios.get(`${API}/movies/${id}/ratings`);
 
-    
-    
-    const resMov = await axios.get(`http://localhost:4000/api/movies/${id}`, {
-    headers: {
-        'Authorization': `Bearer ${token}`
-    }
-});
+    // Giriş yapan kullanıcıya özel bilgiler (beğendi mi, favoride mi, puanı...)
+    const resMov = await axios.get(`${API}/movies/${id}`, {
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    const filmData = resMov.data.data;
 
-const filmData = resMov.data.data;
-console.log(filmData)
-    
-const resMove = await axios.get(`http://localhost:4000/api/movies/${id}`, {
-    headers: {
-        'Authorization': `Bearer ${token}`
-    }
-});
-
-const filmsData = resMove.data.data;
-    
-    const SimilarMovies = await axios.get(`http://localhost:4000/api/movies/${id}/similar`);
+    const SimilarMovies = await axios.get(`${API}/movies/${id}/similar`);
     let simMovies = SimilarMovies.data.data
 
 
     // Comments
-    const commentData = await fetch(`http://localhost:4000/api/movies/${id}/comments?sort=newest&page=1&limit=12`,{
+    const commentData = await fetch(`${API}/movies/${id}/comments?sort=newest&page=1&limit=12`,{
         headers : {'Content-Type' : 'application/json',"Authorization" :  `Bearer ${token}`}
     })
     const dataComment = await commentData.json();
-    console.log(dataComment)
-
-    const isLiked = dataComment.data[0].isLikedByMe;
-    console.log(isLiked)
-
-    // All
-    const allComment = await fetch(`http://localhost:4000/api/comments?sort=newest&page=1&limit=12`);
-    const data = await allComment.json()
-    console.log(data)
-
-   
-
 
 
     return(
         <div className="movieDetail">
             <div className="cardDetail">
                 <div className="posterDetails">
-                    <Image className="posterImgDetail"  src={film.posterUrl} alt="poster" width={350} height={350} />
+                    <Image className="posterImgDetail"  src={film.posterUrl} alt={`${film.title} afişi`} width={350} height={350} />
                     <div className="movieProperty">
                 <ul className="textList">
                         {/* Yıl */}    <li>Yıl : {film.year}</li>
@@ -105,7 +124,7 @@ const filmsData = resMove.data.data;
                                 <h3>Ortalama Puan : {ScorGraph.data.data.average}</h3>
                             </div>
 
-                            <ScoreGraphic distribution = {ScorGraph.data.data.distribution} id={id} token = {token} liked = {filmData.isLiked} populated = {filmsData.isFavorite} watchList={filmData.isInWatchlist} myRating = {filmData.myRating} dataComment = {dataComment.data} user = {user}/>
+                            <ScoreGraphic distribution = {ScorGraph.data.data.distribution} id={id} token = {token} liked = {filmData.isLiked} populated = {filmData.isFavorite} watchList={filmData.isInWatchlist} myRating = {filmData.myRating} dataComment = {dataComment.data} user = {user}/>
                             </div>
                         </div>
                  
@@ -118,9 +137,9 @@ const filmsData = resMove.data.data;
                 <div className="similarMoviesList">
                     {simMovies.map((item, index) => {
                         return(
-                        <LoadingLink key={index} href={`/movie/${item.id}`}><div className="movieCardSimilar" >
+                        <LoadingLink key={index} href={`/movie/${item.slug}`}><div className="movieCardSimilar" >
 
-                                <Image style={{borderTopLeftRadius : '18px', borderTopRightRadius : '18px', objectFit : 'fill'}} src={item.posterUrl} width={300} height={180} alt="similarMovies"/>
+                                <Image style={{borderTopLeftRadius : '18px', borderTopRightRadius : '18px', objectFit : 'fill'}} src={item.posterUrl} width={300} height={180} alt={`${item.title} afişi`}/>
 
                                 <div className="similarMoviesText">
                                     <ul className="similarMoviesUL">

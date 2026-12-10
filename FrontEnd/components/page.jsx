@@ -15,7 +15,7 @@ async function Header() {
         <div className="navbar">
             <LoadingLink style={{ textDecoration: "none" }} href="/">
                 <div className="HeaderCard">
-                    <h2 className="Title">headers Movie</h2>
+                    <h2 className="Title">Movie Project</h2>
                 </div>
             </LoadingLink>
 

@@ -12,7 +12,9 @@ body {
 }
 
 .filmList {
-    background-color: #353535;
+    background-color: var(--bg);
+    font-family: var(--font-geist-sans), system-ui, sans-serif;
+    color: var(--text);
     width: 100%;
     min-height: 100vh;
     overflow-x: hidden;
@@ -20,7 +22,8 @@ body {
 
 /* HEADER */
 .filmBar {
-    background-color: #403d39;
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--line);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -31,8 +34,10 @@ body {
 }
 
 .filmBar h3 {
-    color: white;
+    color: var(--text);
     margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.5px;
 }
 
 .searchBar {
@@ -51,8 +56,33 @@ body {
     margin-bottom: 0 !important;
 }
 
-.searchInput {
+.searchBar .searchInput {
     min-width: 0;
+    background-color: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--text);
+}
+
+.searchBar .searchInput::placeholder {
+    color: var(--muted);
+}
+
+.searchBar .searchInput:focus {
+    background-color: var(--bg);
+    color: var(--text);
+    border-color: var(--accent);
+    box-shadow: none;
+}
+
+.searchBar .btn {
+    border-color: var(--line);
+    color: var(--muted);
+}
+
+.searchBar .btn:hover {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
 }
 
 /* ANA ALAN */
@@ -65,7 +95,8 @@ body {
 
 /* FİLTRE MENÜSÜ */
 .filterMenü {
-    background-color: #fdfffc;
+    background-color: var(--surface);
+    border-right: 1px solid var(--line);
     width: 260px;
     flex: 0 0 260px;
     position: sticky;
@@ -85,15 +116,24 @@ body {
     font-size: 20px;
     margin-top: 20px;
     padding-inline: 10px;
+    color: var(--text);
+    font-weight: 700;
 }
 
 /* TÜR FİLTRESİ */
+/* Her satır tam 32px (20px yazı + 12px boşluk).
+   Yükseklik 9 satıra göre ayarlandı: 9 * 32 - 12 = 276px.
+   Böylece hiçbir tür yarım görünmez, kaydırınca da satır satır durur. */
 .filterType {
-    background-color: #fdfffc;
+    background-color: transparent;
     width: 100%;
-    max-height: 320px;
+    max-height: 276px;
     overflow-y: auto;
     overflow-x: hidden;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+    border-bottom: 1px solid var(--line);
 }
 
 .filterType ul {
@@ -105,23 +145,42 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
+    height: 20px;
     margin-bottom: 12px;
+    scroll-snap-align: start;
 }
 
 .typeMovie input {
     flex-shrink: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
 }
 
 .typeFilterMovie {
     font-size: 15px;
+    line-height: 20px;
     list-style: none;
-    font-weight: 600;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.typeMovie:hover .typeFilterMovie {
+    color: var(--text);
 }
 
 /* SIRALAMA */
-.sortChange {
+.filterMenü .sortChange {
     width: 100%;
     min-width: 0;
+    background-color: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--text);
+}
+
+.filterMenü .sortChange:focus {
+    border-color: var(--accent);
+    box-shadow: none;
 }
 
 .yearAndRatingSort {
@@ -130,7 +189,8 @@ body {
 
 .yearSort,
 .ratingSort {
-    border: 2px solid black;
+    border: 1px solid var(--line);
+    border-radius: 8px;
     padding: 12px;
     min-height: 120px;
     margin-bottom: 25px;
@@ -139,6 +199,15 @@ body {
 .yearSort h4,
 .ratingSort h4 {
     font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.SortMin label,
+.SortMax label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 4px;
 }
 
 .sortYearİnside {
@@ -160,18 +229,29 @@ body {
     width: 100%;
     max-width: 100px;
     min-width: 0;
+    background-color: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 4px 8px;
+    outline: none;
+}
+
+.sortInput:focus,
+.sortRatingInput:focus {
+    border-color: var(--accent);
 }
 
 /* FİLM LİSTESİ */
 .moviesList {
-    background-color: #353535;
+    background-color: var(--bg);
     flex: 1;
     min-width: 0;
     min-height: 100vh;
 
     display: grid;
     grid-template-columns: repeat(auto-fit, 250px);
-    gap: 50px;
+    gap: 30px;
     padding: 20px;
     justify-content: center;
     align-content: start;
@@ -180,7 +260,7 @@ body {
 /* FİLM KARTI */
 .link {
     text-decoration: none;
-    color: black;
+    color: var(--text);
     display: block;
     width: 100%;
     min-width: 0;
@@ -188,9 +268,9 @@ body {
 
 .poster {
     width: 100%;
-    height: 400px;
-    background-color: lightgray;
-    border-radius: 20px;
+    height: 440px;
+    background-color: var(--surface);
+    border-radius: 12px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -202,12 +282,16 @@ body {
     height: 250px !important;
     flex-shrink: 0;
     object-fit:fill;
-    border-top-left-radius: 20px;
-    border-top-right-radius: 20px;  
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+
+.poster {
+    transition: transform 0.2s;
 }
 
 .poster:hover {
-    opacity: 0.8;
+    transform: translateY(-4px);
 }
 
 /* FİLM BİLGİLERİ */
@@ -228,6 +312,9 @@ body {
     min-height: 44px;
     max-height: 44px;
     line-height: 22px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
 
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -241,8 +328,19 @@ body {
 .MoviePuan,
 .MovieType {
     width: 100%;
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     overflow-wrap: anywhere;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.MoviePuan {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.MoviePuan::before {
+    content: "★ ";
 }
 
 .MovieType {
@@ -256,7 +354,8 @@ body {
 .pagination {
     display: flex;
     justify-content: center;
-    background-color: black;
+    background-color: var(--surface);
+    border-top: 1px solid var(--line);
     width: 100%;
     overflow-x: auto;
 }
@@ -280,18 +379,28 @@ body {
     justify-content: center;
     align-items: center;
 
-    border-radius: 50%;
-    background-color: #F9F9F9;
-    color: #403d39;
-    border: 1px solid #403d39;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    font-weight: 500;
 
     margin-top: 20px;
     margin-bottom: 20px;
     cursor: pointer;
 }
 
+.paginationItem.active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+}
+
 .paginationItem:hover {
-    background-color: lightgray;
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
 }
 
 /* TABLET */
@@ -318,7 +427,7 @@ body {
     }
 
     .moviesList {
-        grid-template-columns: repeat(auto-fit, 220px);
+        grid-template-columns: repeat(auto-fit, 210px);
         gap: 25px;
         padding: 20px 15px;
     }
@@ -354,8 +463,15 @@ body {
         gap: 25px;
     }
 
+    /* Mobilde türler 2-3 sütun, 6 satır görünür: 6 * 32 - 12 = 180px */
     .filterType {
-        max-height: 200px;
+        max-height: 180px;
+    }
+
+    .filterType ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        column-gap: 10px;
     }
 
     .sortChange {
@@ -377,7 +493,7 @@ body {
     .moviesList {
         width: 100%;
         min-height: 100vh;
-        grid-template-columns: repeat(auto-fit, 220px);
+        grid-template-columns: repeat(2, minmax(0, 220px));
         gap: 25px;
         padding: 25px 15px;
     }
@@ -418,17 +534,37 @@ body {
     }
 
     .moviesList {
-        grid-template-columns: minmax(0, 250px);
-        gap: 25px;
-        padding: 20px 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding: 15px 12px;
     }
 
     .poster {
         width: 100%;
+        height: 100%;
+    }
+
+    .poster > img {
+        height: 230px !important;
     }
 
     .movieİnfo {
-        padding: 15px;
+        padding: 10px 12px;
+    }
+
+    .MovieTitle {
+        font-size: 15px;
+        line-height: 20px;
+        min-height: 40px;
+        max-height: 40px;
+        margin-bottom: 6px;
+    }
+
+    .MovieYear,
+    .MoviePuan,
+    .MovieType {
+        font-size: 13px;
+        margin-bottom: 4px;
     }
 
     .paginationList {

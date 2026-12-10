@@ -1,7 +1,7 @@
 
 "use client"
 
-import styles from "./movies.css"
+import "./movies.css"
 import { Search } from 'lucide-react';
 import  Image  from "next/image";
 import LoadingLink from "@/components/LoadingLink.jsx"
@@ -27,18 +27,10 @@ export default function Movies({allData, genreList}){
     
     const [movieData , setMovieData] = useState(allData)
     const [searchValue , setSearchValue] = useState(searchParams.get("search") || "");
-    const [currentPage , setCurrentPage] = useState(searchParams.get("page") || 1)
+    // URL'den gelen değer metin ("2") olduğu için sayıya çeviriyoruz
+    const [currentPage , setCurrentPage] = useState(Number(searchParams.get("page")) || 1)
     
 
-    
-    useEffect(() => {
-        if(!selectedGen){
-            searchParams.get("page") || 1;
-        }
-
-        
-         
-    },[])
     
     // Search value
     const search = (e) => {
@@ -82,7 +74,6 @@ useEffect(() => {
         };
 
         fetchData();
-        setCurrentPage(currentPage);
     }, 300);
 
     return () => clearTimeout(timer);
@@ -105,8 +96,6 @@ useEffect(() => {
    
    // const uniqType = [...new Set(allData.flatMap(movie => movie?.genreDetails?.map(genre => genre.nameTr) || []))]
 
-   console.log(allData)
-   
    // Type Filter
    const changeGen = (e) => {
         const slug = e.target.value;
@@ -188,15 +177,16 @@ useEffect(() => {
             
         }
 
+        // Boş bırakılan kutu sınır koymasın: en az boşsa -sonsuz, en fazla boşsa +sonsuz
+        const min = minYear ? Number(minYear) : -Infinity
+        const max = maxYear ? Number(maxYear) : Infinity
+
         // Filter Year
-        let filterYears = allData.filter(item => {
-            return(
-        (item.year >= Number(minYear))  && (item.year <= Number(maxYear))
-            ) 
-        })
+        let filterYears = allData.filter(item => item.year >= min && item.year <= max)
         setMovieData(filterYears)
-        sortYearParams.set("sortMin", minYear)
-        sortYearParams.set("sortMax", maxYear)
+
+        minYear ? sortYearParams.set("sortMin", minYear) : sortYearParams.delete("sortMin")
+        maxYear ? sortYearParams.set("sortMax", maxYear) : sortYearParams.delete("sortMax")
         router.push(`?${sortYearParams.toString()}` ,{scroll : false})
 
    }
@@ -214,16 +204,16 @@ useEffect(() => {
             router.push(`?${sortRatingParams.toString()}`, {scroll : false})
             return setMovieData(allData)
         }
-            // Filter Rating
-            let filterRating = allData.filter((item) => {
-            return(
-                (item.rating >= Number(minRating)) && (item.rating <= Number(maxRating))
-            )
-        })
+        // Boş bırakılan kutu sınır koymasın
+        const min = minRating ? Number(minRating) : -Infinity
+        const max = maxRating ? Number(maxRating) : Infinity
 
+        // Filter Rating
+        let filterRating = allData.filter(item => item.rating >= min && item.rating <= max)
         setMovieData(filterRating)
-        sortRatingParams.set("sortRatingMin", minRating)
-        sortRatingParams.set("sortRatingMax", maxRating)
+
+        minRating ? sortRatingParams.set("sortRatingMin", minRating) : sortRatingParams.delete("sortRatingMin")
+        maxRating ? sortRatingParams.set("sortRatingMax", maxRating) : sortRatingParams.delete("sortRatingMax")
         router.push(`?${sortRatingParams.toString()}`, {scroll : false})
    
     }
@@ -249,6 +239,24 @@ useEffect(() => {
    },[minRating, maxRating])
 
 
+
+   // Sayfalama: sayfa sayısı film sayısına göre hesaplanır
+   const PAGE_SIZE = 10
+   const totalPages = Math.max(1, Math.ceil(movieData.length / PAGE_SIZE))
+
+   const goToPage = (page) => {
+        const pageParams = new URLSearchParams(searchParams.toString());
+        pageParams.set("page", page);
+        router.push(`?${pageParams.toString()}`, { scroll: false });
+        setCurrentPage(page)
+   }
+
+   // Filtre sonrası film sayısı azalırsa ve olmayan bir sayfadaysak 1. sayfaya dön
+   useEffect(() => {
+        if (currentPage > totalPages) {
+            setCurrentPage(1)
+        }
+   }, [totalPages])
 
     return(
     <div className="filmList">
@@ -355,7 +363,7 @@ useEffect(() => {
                 movieData.slice((currentPage - 1) * 10, currentPage * 10).map((item , index) => {
                    
                    return(
-                   <LoadingLink className="link" href = {`/movie/${item.id}`} key = {index}><div className="poster">
+                   <LoadingLink className="link" href = {`/movie/${item.slug}`} key = {index}><div className="poster">
                     <Image  src={item.posterUrl} alt="poster" width={800} height={175} />
                     {/*Image Location */}
                     
@@ -379,63 +387,21 @@ useEffect(() => {
         </div>
         
 
+            {totalPages > 1 && (
             <div className="pagination">
                 <ul className="paginationList">
-                    <button onClick={() => {
-                        const pageParams = new URLSearchParams(searchParams.toString());
-                        pageParams.set("page", 1);
-                        router.push(`?${pageParams.toString()}`, { scroll: false });
-                        setCurrentPage(1)}} className="paginationItem">1</button>
-                    
-                    <button onClick={() => {
-                        const pageParams = new URLSearchParams(searchParams.toString());
-                        pageParams.set("page", 2);
-                        router.push(`?${pageParams.toString()}`, { scroll: false });
-                        setCurrentPage(2)}} className="paginationItem">2</button>
-                    
-                    <button onClick={() => {
-                        const pageParams = new URLSearchParams(searchParams.toString());
-                        pageParams.set("page", 3);
-                        router.push(`?${pageParams.toString()}`, { scroll: false });
-                        setCurrentPage(3)}} className="paginationItem">3</button>
-                    
-                    <button onClick={() => {
-                        const pageParams = new URLSearchParams(searchParams.toString());
-                        pageParams.set("page", 4);
-                        router.push(`?${pageParams.toString()}`, { scroll: false });
-                        setCurrentPage(4)}} className="paginationItem">4</button>
-                   
-                    <button onClick={() => {
-                        const pageParams = new URLSearchParams(searchParams.toString());
-                        pageParams.set("page", 5);
-                        router.push(`?${pageParams.toString()}`, { scroll: false });
-                        setCurrentPage(5)}} className="paginationItem">5</button>
-                    
-                    <button onClick={() => {
-                        const pageParams = new URLSearchParams(searchParams.toString());
-                        pageParams.set("page", 6);
-                        router.push(`?${pageParams.toString()}`, { scroll: false });
-                        setCurrentPage(6)}} className="paginationItem">6</button>
-                    
-                    <button onClick={() => {
-                        const pageParams = new URLSearchParams(searchParams.toString());
-                        pageParams.set("page", 7);
-                        router.push(`?${pageParams.toString()}`, { scroll: false });
-                        setCurrentPage(7)}} className="paginationItem">7</button>
-                    
-                    <button onClick={() => {
-                        const pageParams = new URLSearchParams(searchParams.toString());
-                        pageParams.set("page", 8);
-                        router.push(`?${pageParams.toString()}`, { scroll: false });
-                        setCurrentPage(8)}} className="paginationItem">8</button>
-                    
-                    <button onClick={() => {
-                        const pageParams = new URLSearchParams(searchParams.toString());
-                        pageParams.set("page", 9);
-                        router.push(`?${pageParams.toString()}`, { scroll: false });
-                        setCurrentPage(9)}} className="paginationItem">9</button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                        <button
+                            key={page}
+                            onClick={() => goToPage(page)}
+                            className={`paginationItem ${page === currentPage ? "active" : ""}`}
+                        >
+                            {page}
+                        </button>
+                    ))}
                 </ul>
-            </div>  
+            </div>
+            )}  
     </div>
     )
 }

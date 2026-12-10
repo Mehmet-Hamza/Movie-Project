@@ -1,5 +1,39 @@
-.ErrorBtn:hover{
-    background-color: #101010;
-    color: #F9F9F9;
-   
+.errorPage {
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    text-align: center;
+}
+
+.errorPage h2 {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin: 0;
+}
+
+.errorPage p {
+    color: var(--muted);
+    margin: 0 0 10px;
+}
+
+.ErrorBtn {
+    border: none;
+    background-color: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.ErrorBtn:hover {
+    background-color: var(--accent-dark);
 }

@@ -145,7 +145,7 @@ const registerButton =  async (e) => {
                 </div>
 
                 <div>
-                    <input ref={InputRefPASSWORD} type="text" className="registerInput" onChange={(e) => {setPassword(e.target.value)}} placeholder="Şifre"/>
+                    <input ref={InputRefPASSWORD} type="password" autoComplete="new-password" className="registerInput" onChange={(e) => {setPassword(e.target.value)}} placeholder="Şifre"/>
                 </div>
 
                 <div>

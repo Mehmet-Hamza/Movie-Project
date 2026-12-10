@@ -72,8 +72,8 @@ export default function ProfileDesing({userName, token}) {
 
 
 <Modal show={show} onHide={() => setShow(false)}>
-    <Modal.Header closeButton style={{backgroundColor : '#343a40'}}>
-        <Modal.Title style={{color:'white'}}>Profili Düzenle</Modal.Title>
+    <Modal.Header closeButton>
+        <Modal.Title>Profili Düzenle</Modal.Title>
     </Modal.Header>
     
     <Modal.Body className="modalBody">
@@ -82,7 +82,7 @@ export default function ProfileDesing({userName, token}) {
         <input className="modalInput" onChange={(e) => {setNewBio(e.target.value)}} placeholder="Biyografi" type="text" />
 
     </Modal.Body>
-    <Modal.Footer style={{backgroundColor : '#343a40'}}>
+    <Modal.Footer>
         <Button onClick={() => setShow(false)}>Kapat</Button>
         <Button onClick={newProfileİnfo}>Kaydet</Button>
     </Modal.Footer  >

@@ -310,10 +310,10 @@ const popularButton = async () => {
                <div className="distributionGraph">
                     <ResponsiveContainer width="100%" height={300}>
                         <BarChart data={distribution}>
-                            <Bar dataKey="count" fill="#3b82f6" name="Oy Sayısı" />
-                            <XAxis dataKey="score" />
-                            <YAxis />
-                            <Tooltip />
+                            <Bar dataKey="count" fill="#e0a458" name="Oy Sayısı" radius={[4, 4, 0, 0]} />
+                            <XAxis dataKey="score" stroke="#8b909a" />
+                            <YAxis stroke="#8b909a" />
+                            <Tooltip cursor={{ fill: "rgba(255,255,255,0.05)" }} contentStyle={{ backgroundColor: "#24272e", border: "1px solid #33373f", borderRadius: 8 }} labelStyle={{ color: "#f1f1f1" }} itemStyle={{ color: "#e0a458" }} />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
@@ -385,7 +385,7 @@ const popularButton = async () => {
                                             {item.spoiler && !showSpoiler[item.id] ? (
                                                 <div>
                                                     <h3>Spoiler İçerir</h3>
-                                                    <button onClick={() => setShowSpoiler(prev => ({...prev,[item.id]: true}))}>Yine de göster</button>    
+                                                    <button className='spoilerBtn' onClick={() => setShowSpoiler(prev => ({...prev,[item.id]: true}))}>Yine de göster</button>    
                                                 </div>) : <p>{item?.content}</p>}
 
                                             <div className='otherCommentRes'>

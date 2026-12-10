@@ -74,7 +74,7 @@ useEffect(() => {
 
           <div>
             {movie[index]?.posterUrl && (
-              <LoadingLink key={index} href={`/movie/${movie[index].id}`}><Image quality={95} className="sliderImg" src={featData[index].posterUrl} alt="headerPhoto" width={400} height={400}/></LoadingLink>
+              <LoadingLink key={index} href={`/movie/${movie[index].slug}`}><Image quality={95} className="sliderImg" src={featData[index].posterUrl} alt="headerPhoto" width={400} height={400}/></LoadingLink>
 
               )}
               <div className="dialog-Text">
@@ -94,7 +94,7 @@ useEffect(() => {
                                 
                                 {popMovie.data.map((item, index) => {
                                     return(
-                                        <LoadingLink  key={index} href={`/movie/${item.id}`}><li ><Image className="filmsImage" src = {item.posterUrl} width = {70} height = {70} alt= "popularPhoto"/></li></LoadingLink> 
+                                        <LoadingLink  key={index} href={`/movie/${item.slug}`}><li ><Image className="filmsImage" src = {item.posterUrl} width = {70} height = {70} alt= "popularPhoto"/></li></LoadingLink> 
                                     )
                                 })}
                               </ul>
@@ -112,7 +112,7 @@ useEffect(() => {
                           <ul className="filmRow">
                             {newMovie.data.map((item , index) => {
                                 return(
-                                    <LoadingLink key = {index} href={`/movie/${item.id}`}><li><Image className="filmsImage" alt = "newMovie" src = {item.posterUrl} width = {70} height = {70}/></li></LoadingLink>
+                                    <LoadingLink key = {index} href={`/movie/${item.slug}`}><li><Image className="filmsImage" alt = "newMovie" src = {item.posterUrl} width = {70} height = {70}/></li></LoadingLink>
                                 )
                             })}
                           </ul>
@@ -128,7 +128,7 @@ useEffect(() => {
                           <ul className="filmRow">
                             {scorMovie.data.map((item , index) => {
                                 return(
-                                <LoadingLink  key = {index } href={`/movie/${item.id}`}><li><Image className="filmsImage" alt = "scorMovie" src = {item.posterUrl} width = {70} height = {70}/></li> </LoadingLink>
+                                <LoadingLink  key = {index } href={`/movie/${item.slug}`}><li><Image className="filmsImage" alt = "scorMovie" src = {item.posterUrl} width = {70} height = {70}/></li> </LoadingLink>
                                 )
                             })}
                           </ul>

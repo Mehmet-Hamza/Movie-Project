@@ -35,9 +35,11 @@ export default async function Profile({gettingData}) {
             'Authorization' : `Bearer ${token}`
         }
     });
+
+
     const dataReco = await getReco.json();
-    console.log(dataReco)
-    const recommentData = dataReco.data
+    console.log("data ->" ,dataReco.data)
+    const recommentData = dataReco.data || []
 
 
 
@@ -119,9 +121,9 @@ export default async function Profile({gettingData}) {
                     </div>
                     
                     <div className="movieList">
-                        {recommentData.map((item, index) =>{
+                        {recommentData.length && recommentData.map((item, index) =>{
                             return(
-                                <LoadingLink key={index} href={`/movie/${item.id}`}><div key={index} className="movieCard">
+                                <LoadingLink key={index} href={`/movie/${item.slug}`}><div key={index} className="movieCard">
 
                                     <div className="posterCards">
                                         <Image alt="moviePhoto" className="posterImg"  src={item.posterUrl} width={150} height={200}/>

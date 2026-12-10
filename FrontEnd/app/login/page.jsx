@@ -77,7 +77,7 @@ import { Router } from "next/dist/client/router";
                 </div>
 
                 <div className="passwordCard">
-                    <input  className="loginInput" placeholder="Şifre" onChange={(e) => {setPassword(e.target.value)}} type="text" />
+                    <input  className="loginInput" placeholder="Şifre" onChange={(e) => {setPassword(e.target.value)}} type="password" autoComplete="current-password" />
                 </div>
 
                 <div className="submitCard">

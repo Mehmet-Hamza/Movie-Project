@@ -1,129 +1,160 @@
-.login , .register{
-    background-color:#000814;
+/* GİRİŞ VE KAYIT SAYFASI */
+
+.login,
+.register {
+    background-color: var(--bg);
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    align-items: start;
-    padding : 40px 20px;
-    
+    align-items: flex-start;
+    padding: 40px 20px;
 }
 
-
-.formCard{
-    background-color: #212529;
-    margin-top: 150px;
-    width: 600px;
-    height: 600px;
+/* profile.css'teki .formCard ile karışmasın diye sayfaya özel */
+.login .formCard,
+.register .formCard {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    margin-top: 80px;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 32px;
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 18px;
+    border-radius: 14px;
+}
+
+.login .formCard > div {
+    width: 100%;
+}
+
+.personalInputs {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.loginInput,
+.registerInput {
+    width: 100%;
+    height: 46px;
+    padding: 10px 14px;
+    background-color: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.loginInput::placeholder,
+.registerInput::placeholder {
+    color: var(--muted);
+}
+
+.loginInput:focus,
+.registerInput:focus {
+    border-color: var(--accent);
+}
+
+.submitCard {
+    margin-top: 10px;
+}
+
+.registerButton {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.submit,
+.registerBtn {
+    width: 100%;
+    height: 46px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.submit:hover,
+.registerBtn:hover {
+    background-color: var(--accent-dark);
+}
+
+.registerRouterCard {
+    display: flex;
     justify-content: center;
     align-items: center;
-    gap: 50px;
-    border-radius: 20px;
-    box-shadow: rgba(0, 0, 0, 0.25) 0px 54px 55px, rgba(0, 0, 0, 0.12) 0px -12px 30px, rgba(0, 0, 0, 0.12) 0px 4px 6px, rgba(0, 0, 0, 0.17) 0px 12px 13px, rgba(0, 0, 0, 0.09) 0px -3px 5px;
+    gap: 8px;
+    font-size: 14px;
 }
 
-.loginInput, .registerInput{
-    min-width: 300px;
-    height: 35px;
-    padding: 10px;
-    border: none;
-    border-radius: 5px;
-    font-weight: 600;
-    box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
+.registerRouterCard p {
+    margin: 0;
+    color: var(--muted) !important;
 }
 
-.personalInputs{
-  
-    display: flex;
-    flex-direction: column;
-    gap: 50px;
-}
-
-.registerButton{
-    display: flex;
-    justify-content: center;
-}
-
-.loginInput:hover, .registerInput{
-    background-color: lightgray;
-    cursor:auto;
-    transition: 0.3s;
-}
-
-.submitCard{
-    margin-top: 50px;
-}
-
-.submit ,.registerBtn{
-    border: none;
-    border-radius: 20px;
-    min-width: 200px;
-    height: 40px;
-    background-color: #0096c7;
-    color: white;
-    font-weight: 600;
-    box-shadow: rgba(17, 12, 46, 0.15) 0px 48px 100px 0px;
-}
-.submit:hover{
-    background-color: #00b4d8;
-    transition: 0.3s;
-}
-
-.registerRouterCard{
-    display: flex;
-    gap: 10px;
-
-}
-.registerRouter{
+.registerRouter {
     text-decoration: none;
-    color: #0096c7;
- 
+    color: var(--accent) !important;
     font-weight: 600;
-    height:22px;
 }
 
-.registerRouter:hover{
-    color: #00b4d8;
+.registerRouter:hover {
+    color: var(--accent-dark) !important;
 }
 
-.loading{
-   
+/* UYARILAR */
+
+.dangerAlert,
+.succesAlert {
     position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(90%, 420px);
+    z-index: 99999;
+    border: none;
+    border-radius: 8px;
     color: white;
-    font-size: 24px;
-    z-index: 9999;
+    font-weight: 600;
+    text-align: center;
 }
 
-.dangerAlert{
-    width: 40%;
-    z-index: 99999;
-    position: absolute;
-    top:130px;
-    background-color: tomato;
-    place-items: center;
-    font-weight: 600;
-    color: white;
-    align-items: center;
-    left: 30%;
-
-
+.dangerAlert {
+    background-color: var(--danger);
 }
 
-.succesAlert{
-    width: 40%;
-    z-index: 99999;
-    position: absolute;
-    top:130px;
-    background-color:#006400;
-    place-items: center;
-    font-weight: 600;
-    color: white;
-    align-items: center;
-    left: 30%;
+.succesAlert {
+    background-color: var(--success);
+}
+
+.dangerAlert p,
+.succesAlert p {
+    margin: 0;
+}
+
+/* MOBİL */
+
+@media (max-width: 480px) {
+    .login,
+    .register {
+        padding: 20px 14px;
+    }
+
+    .login .formCard,
+    .register .formCard {
+        margin-top: 30px;
+        padding: 28px 20px;
+    }
 }

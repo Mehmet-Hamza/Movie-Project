@@ -1,134 +1,143 @@
-
-
-
-* {
-    box-sizing: border-box;
-}
+/* PROFİL SAYFASI
+   Not: .formCard login.css'te de var, karışmasın diye .signOut altında */
 
 .signOut {
-    background-color: #222222;
+    background-color: var(--bg);
     min-height: 100vh;
     width: 100%;
-    color: #F9F9F9;
+    color: var(--text);
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     padding: 40px;
 }
 
-
-.formCard {
+.signOut .formCard {
     overflow: hidden;
-    background-color: #343a40;
-    width: 95%;
-    min-height: 750px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    width: 100%;
+    max-width: 1300px;
     padding: 40px;
-    border-radius: 20px;
+    border-radius: 14px;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 30px;
+    gap: 40px;
+}
+
+.leftSide {
+    min-width: 0;
 }
 
 .userInfoText {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    min-width: 0;
+}
+
+.userInfoText h1 {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
+}
+
+.userInfoText h3 {
+    font-size: 18px;
+    font-weight: 500;
+    margin: 0;
+    color: var(--muted) !important;
 }
 
 .userAvatar {
     display: flex;
     align-items: center;
-    gap: 40px;
+    gap: 30px;
 }
 
 .avatarImage {
-    border: 2px solid black;
+    border: 2px solid var(--line);
     border-radius: 50%;
-    background-color: #F9F9F9;
-    width: 150px;
-    height: 150px;
+    background-color: #f9f9f9;
+    width: 140px;
+    height: 140px;
     flex-shrink: 0;
     object-fit: cover;
 }
 
 .bio {
     overflow-wrap: anywhere;
-    margin-top: 20px;
-    width: 70%;
-    min-height: 100px;
+    margin-top: 25px;
+    width: 85%;
+    min-height: 60px;
+    color: var(--muted);
+    line-height: 1.6;
 }
 
+.bio strong {
+    color: var(--text);
+}
+
+/* İSTATİSTİK KUTULARI */
 
 .states {
     width: 100%;
-    padding-inline: 20px;
-    min-height: 310px;
+    margin-top: 15px;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    gap: 12px;
 }
 
 .box {
     min-width: 0;
+    min-height: 130px;
     border-radius: 10px;
-    background-color: #22223b;
-    border: 2px solid black;
+    background-color: var(--bg);
+    border: 1px solid var(--line);
     display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    gap: 30px;
+    gap: 10px;
     text-align: center;
-    padding: 15px 5px;
+    padding: 15px 10px;
+}
+
+.box p {
+    margin: 0;
+}
+
+.box p strong {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
 }
 
 .boxText {
     font-size: 30px;
-    font-weight: 600;
+    font-weight: 700;
+    color: var(--accent);
     overflow-wrap: anywhere;
 }
 
+/* TARİHLER */
 
-.signoutCard {
-    margin-top: 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-}
-
-.SignOutButtonAndDesignButton {
-    border: none;
-    background-color: rgb(56, 56, 224);
-    color: #F9F9F9;
-    min-width: 150px;
-    min-height: 40px;
-    padding: 8px 18px;
-    border-radius: 50px;
-    transition: 0.2s;
-}
-
-.SignOutButtonAndDesignButton:hover {
-    opacity: 0.7;
-}
-
- 
 .accountCreateDate {
     width: 100%;
-    margin-top: 60px;
+    margin-top: 40px;
     display: flex;
-    flex-wrap: wrap;
-    gap: 30px;
-    padding-inline: 15px;
-    font-size: 12px;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
 }
 
 .date {
-     display: flex;
+    display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    color: #d1d5db;
+    color: var(--muted);
 }
 
 .date p {
@@ -136,124 +145,250 @@
 }
 
 .date strong {
-    color: #F9F9F9;
+    color: var(--text);
+    font-weight: 600;
 }
+
+/* SAĞ TARAF - ÖNERİLER */
 
 .rightSide {
     min-width: 0;
-    min-height: 100%;
+    display: flex;
+    flex-direction: column;
 }
 
 .recomment {
-    background-color: #22223b;
-    min-height: 90%;
+    background-color: var(--bg);
+    border: 1px solid var(--line);
+    flex: 1;
     max-height: 700px;
     padding: 20px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    border-radius: 10px;
+    gap: 15px;
+    border-radius: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
 }
 
 .recoHeader {
-    display: flex;
-    justify-content: center;
-    text-align: center;
-    border-bottom: 2px solid white;
+    border-bottom: 1px solid var(--line);
     padding-bottom: 12px;
 }
+
+.recoHeader h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+}
+
 .movieList {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 12px;
     width: 100%;
 }
 
 .movieCard {
     display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
-    gap: 10px;
-    border: 2px solid black;
+    grid-template-columns: 110px minmax(0, 1fr);
+    background-color: var(--surface);
+    border: 1px solid var(--line);
     border-radius: 10px;
-    overflow-y: auto;
+    overflow: hidden;
     min-width: 0;
+    transition: border-color 0.2s;
+}
+
+.movieCard:hover {
+    border-color: var(--accent);
 }
 
 .posterCards {
-    background-color: pink;
+    background-color: var(--bg);
     min-width: 0;
-    min-height: 180px;
+    height: 165px;
 }
 
 .posterImg {
     width: 100%;
     height: 100%;
-    
-    object-fit: fill;
+    object-fit: cover;
 }
 
 .movieInfo {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 10px;
+    padding: 12px 15px;
     font-size: 13px;
-    gap: 15px;
-    color: #222222;
-    font-weight: 600;
+    gap: 6px;
+    color: var(--muted);
     min-width: 0;
     overflow-wrap: anywhere;
-    background-color: lightgray;
 }
 
+.movieInfo p {
+    margin: 0;
+}
+
+.movieInfo p:first-child {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.movieInfo p:nth-child(3) {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.movieInfo p:nth-child(3)::before {
+    content: "★ ";
+}
+
+/* BUTONLAR */
+
+.signoutCard {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Bootstrap'in mavi butonunu ezmek için değişkenleri de veriyoruz */
+.signoutCard .SignOutButtonAndDesignButton {
+    --bs-btn-bg: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-color: var(--bg);
+    --bs-btn-hover-bg: var(--accent-dark);
+    --bs-btn-hover-border-color: var(--accent-dark);
+    --bs-btn-hover-color: var(--bg);
+    --bs-btn-active-bg: var(--accent-dark);
+    --bs-btn-active-border-color: var(--accent-dark);
+    --bs-btn-active-color: var(--bg);
+    border: 1px solid var(--accent);
+    background-color: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+    min-width: 150px;
+    min-height: 42px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.signoutCard .SignOutButtonAndDesignButton:hover {
+    background-color: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: var(--bg);
+}
+
+/* Çıkış butonu ikincil görünsün */
+.signoutCard button[type="submit"].SignOutButtonAndDesignButton {
+    background-color: transparent;
+    border-color: var(--line);
+    color: var(--muted);
+}
+
+.signoutCard button[type="submit"].SignOutButtonAndDesignButton:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+/* MODAL (Profili Düzenle) */
+
+.modal-content {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--text);
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--line);
+}
+
+.modal-header .btn-close {
+    filter: invert(1);
+}
+
+.modal-footer .btn {
+    --bs-btn-bg: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-color: var(--bg);
+    --bs-btn-hover-bg: var(--accent-dark);
+    --bs-btn-hover-border-color: var(--accent-dark);
+    --bs-btn-hover-color: var(--bg);
+    --bs-btn-active-bg: var(--accent-dark);
+    --bs-btn-active-border-color: var(--accent-dark);
+    --bs-btn-active-color: var(--bg);
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.modal-footer .btn:first-child {
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--line);
+    --bs-btn-color: var(--muted);
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-hover-border-color: var(--muted);
+    --bs-btn-hover-color: var(--text);
+    --bs-btn-active-bg: transparent;
+    --bs-btn-active-border-color: var(--muted);
+    --bs-btn-active-color: var(--text);
+}
 
 .modalBody {
-    background-color: #222222;
+    background-color: var(--surface);
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 15px;
     padding: 25px;
 }
 
 .modalInput {
-    border: 2px solid black;
+    background-color: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--line);
     width: 100%;
-    padding: 10px;
-    border-radius: 5px;
-    min-height: 40px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    min-height: 44px;
     outline: none;
 }
 
-.modalInput:focus {
-    border-color: rgb(56, 56, 224);
+.modalInput::placeholder {
+    color: var(--muted);
 }
 
-
+.modalInput:focus {
+    border-color: var(--accent);
+}
 
 .DesignAlert {
-    width: min(50%, 500px);
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(90%, 420px);
     z-index: 9999;
-    position: fixed;
-    top: 20px;
-    left: 10px;
-}
-
-
-
-.loading {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    text-align: center;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--success);
     color: white;
-    font-size: 24px;
-    z-index: 9999;
+    font-weight: 600;
 }
 
+.DesignAlert p {
+    margin: 0;
+}
 
+/* TABLET */
 
 @media (max-width: 1100px) {
 
@@ -261,10 +396,9 @@
         padding: 25px;
     }
 
-    .formCard {
-        width: 100%;
+    .signOut .formCard {
         padding: 25px;
-        gap: 20px;
+        gap: 25px;
     }
 
     .userAvatar {
@@ -272,152 +406,114 @@
     }
 
     .avatarImage {
-        width: 120px;
-        height: 120px;
+        width: 110px;
+        height: 110px;
+    }
+
+    .bio {
+        width: 100%;
     }
 
     .states {
-        padding-inline: 5px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .boxText {
-        font-size: 23px;
+        font-size: 24px;
     }
 
     .recomment {
-        padding: 12px;
-    }
-
-    .movieCard {
-        grid-template-columns: 1fr;
-    }
-
-    .posterCards {
-        height: 200px;
-    }
-
-    .posterImg {
-        height: 100%;
+        padding: 15px;
     }
 }
 
-
+/* MOBİL */
 
 @media (max-width: 768px) {
 
     .signOut {
         padding: 15px;
-        align-items: flex-start;
     }
 
-    .formCard {
-        width: 100%;
-        min-height: auto;
-        padding: 20px;
+    .signOut .formCard {
         grid-template-columns: 1fr;
-        gap: 35px;
-        border-radius: 15px;
-    }
-
-    .userInfoText {
-        width: 100%;
+        padding: 20px;
+        gap: 30px;
     }
 
     .userAvatar {
         flex-direction: column;
         align-items: center;
         text-align: center;
-        gap: 15px;
-    }
-
-    .avatarImage {
-        width: 125px;
-        height: 125px;
+        gap: 12px;
     }
 
     .bio {
-        width: 100%;
+        text-align: center;
         min-height: auto;
         margin-top: 15px;
-        text-align: center;
     }
 
     .states {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        min-height: 150px;
-        height: auto;
-        padding: 0;
-        gap: 7px;
+        gap: 8px;
     }
 
     .box {
-        min-height: 120px;
-        gap: 15px;
-        padding: 10px 4px;
+        min-height: 110px;
+        padding: 10px 6px;
+    }
+
+    .box p strong {
+        font-size: 13px;
     }
 
     .boxText {
-        font-size: 21px;
-    }
-
-    .signoutCard {
-        margin-top: 20px;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 12px;
-    }
-
-    .SignOutButtonAndDesignButton {
-        min-width: 130px;
+        font-size: 22px;
     }
 
     .accountCreateDate {
-         width: 100%;
-    margin-top: 40px;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    padding: 0 15px;
-    font-size: 13px;
-}
+        margin-top: 25px;
+        align-items: center;
+    }
 
-    .rightSide {
-        width: 100%;
+    .date {
+        justify-content: center;
     }
 
     .recomment {
         max-height: 600px;
-        min-height: 300px;
-        padding: 15px;
+    }
+
+    .signoutCard {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+/* TELEFON */
+
+@media (max-width: 520px) {
+    .states {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .movieCard {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 90px minmax(0, 1fr);
     }
 
     .posterCards {
-        height: 180px;
-    }
-
-    .posterImg {
-        height: 100%;
-        min-height: 100%;
+        height: 135px;
     }
 
     .movieInfo {
-        font-size: 12px;
-        gap: 10px;
-        padding: 8px;
+        padding: 10px 12px;
     }
 
-    .DesignAlert {
-        width: calc(100% - 20px);
-        left: 10px;
-        top: 10px;
+    .movieInfo p:first-child {
+        font-size: 15px;
     }
-
 }
-
 
 @media (max-width: 400px) {
 
@@ -425,52 +521,15 @@
         padding: 8px;
     }
 
-    .formCard {
+    .signOut .formCard {
         padding: 15px;
-    }
-
-    .states {
-        grid-template-columns: 1fr;
-    }
-
-    .box {
-        min-height: 90px;
-        flex-direction: row;
-        gap: 15px;
-    }
-
-    .boxText {
-        font-size: 20px;
-    }
-
-    .movieCard {
-        grid-template-columns: 1fr;
-    }
-
-    .posterCards {
-        height: 220px;
-    }
-
-    .posterImg {
-        height: 100%;
-    }
-
-    .movieInfo {
-        padding: 12px;
-        font-size: 13px;
-    }
-
-    .accountCreateDate {
-        flex-direction: column;
-        align-items: center;
     }
 
     .signoutCard {
         flex-direction: column;
     }
 
-    .SignOutButtonAndDesignButton {
+    .signoutCard .SignOutButtonAndDesignButton {
         width: 100%;
     }
-
 }

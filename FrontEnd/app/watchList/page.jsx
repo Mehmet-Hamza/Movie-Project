@@ -29,7 +29,7 @@ export default async function watchList(){
         <div className="body">
             {data.data.map((item) => (
                 <LoadingLink
-                    href={`/movie/${item.id}`}
+                    href={`/movie/${item.slug}`}
                     key={item.id}
                     className="cards"
                 >
