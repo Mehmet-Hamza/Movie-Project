@@ -9,7 +9,7 @@ const { ok, created, noContent, paginated } = require('../utils/response');
 const { slugify, sample, round } = require('../utils/helpers');
 const movieService = require('../services/movie.service');
 
-/** id ya da slug ile film bulur; bulamazsa 404 firlatir. */
+/** Find by id or slug, 404 otherwise. */
 function getMovieOr404(idOrSlug) {
   const movie = db.movies.findById(idOrSlug) || db.movies.findOne({ slug: idOrSlug });
   if (!movie) throw ApiError.notFound(`Film bulunamadi: ${idOrSlug}`, 'MOVIE_NOT_FOUND');
@@ -18,8 +18,8 @@ function getMovieOr404(idOrSlug) {
 
 /**
  * GET /api/movies
- * Filtreleme + siralama + sayfalama.
- * Ornek: /api/movies?genre=action&minRating=8&sort=-rating&page=1&limit=12
+ * Filtering, sorting and paging, e.g.
+ * /api/movies?genre=action&minRating=8&sort=-rating&page=1&limit=12
  */
 const listMovies = asyncHandler(async (req, res) => {
   const genreIndex = movieService.buildGenreIndex();
@@ -42,7 +42,7 @@ const listMovies = asyncHandler(async (req, res) => {
 
 /**
  * GET /api/movies/:idOrSlug
- * Detay sayfasi. Her goruntulemede viewCount artar.
+ * Every call bumps viewCount.
  */
 const getMovie = asyncHandler(async (req, res) => {
   const movie = getMovieOr404(req.params.id);
@@ -57,7 +57,7 @@ const getMovie = asyncHandler(async (req, res) => {
   return ok(res, data);
 });
 
-/** GET /api/movies/:idOrSlug/similar - benzer filmler */
+/** GET /api/movies/:idOrSlug/similar */
 const getSimilar = asyncHandler(async (req, res) => {
   const movie = getMovieOr404(req.params.id);
   const limit = Math.min(Number(req.query.limit) || 6, 24);
@@ -65,7 +65,7 @@ const getSimilar = asyncHandler(async (req, res) => {
   return ok(res, movieService.serializeMovies(similar, { user: req.user }));
 });
 
-/** GET /api/movies/top-rated - en yuksek puanlilar */
+/** GET /api/movies/top-rated */
 const getTopRated = asyncHandler(async (req, res) => {
   const minVotes = Number(req.query.minVotes) || 0;
   const movies = movieService.sortMovies(
@@ -76,27 +76,27 @@ const getTopRated = asyncHandler(async (req, res) => {
   return paginated(res, movieService.serializeMovies(data, { user: req.user }), pagination);
 });
 
-/** GET /api/movies/trending - populerlik puanina gore */
+/** GET /api/movies/trending - by popularity score */
 const getTrending = asyncHandler(async (req, res) => {
   const movies = movieService.sortMovies(db.movies.raw(), '-popularity');
   const { data, pagination } = paginate(movies, { limit: req.query.limit || 10, page: req.query.page });
   return paginated(res, movieService.serializeMovies(data, { user: req.user }), pagination);
 });
 
-/** GET /api/movies/latest - en yeni filmler */
+/** GET /api/movies/latest */
 const getLatest = asyncHandler(async (req, res) => {
   const movies = movieService.sortMovies(db.movies.raw(), '-releaseDate');
   const { data, pagination } = paginate(movies, { limit: req.query.limit || 10, page: req.query.page });
   return paginated(res, movieService.serializeMovies(data, { user: req.user }), pagination);
 });
 
-/** GET /api/movies/featured - one cikarilan filmler (anasayfa slider) */
+/** GET /api/movies/featured - home page slider */
 const getFeatured = asyncHandler(async (req, res) => {
   const movies = movieService.sortMovies(db.movies.raw().filter((m) => m.featured), '-rating');
   return ok(res, movieService.serializeMovies(movies, { user: req.user }));
 });
 
-/** GET /api/movies/random - rastgele film(ler); "bugun ne izlesem" butonu icin */
+/** GET /api/movies/random - for a "what should I watch?" button */
 const getRandom = asyncHandler(async (req, res) => {
   const count = Math.min(Number(req.query.count) || 1, 20);
   const pool = movieService.filterMovies(db.movies.raw(), req.query);
@@ -107,7 +107,7 @@ const getRandom = asyncHandler(async (req, res) => {
   return ok(res, count === 1 ? data[0] : data);
 });
 
-/** Film olusturma/guncelleme icin ortak dogrulama kurallari. */
+/** Validation rules shared by create and update. */
 const movieRules = (isCreate) => [
   { field: 'title', type: 'string', required: isCreate, min: 1, max: 200 },
   { field: 'originalTitle', type: 'string', max: 200 },
@@ -130,7 +130,7 @@ const movieRules = (isCreate) => [
   { field: 'featured', type: 'boolean' },
 ];
 
-/** Gonderilen tur slug degerlerinin gercekten var oldugunu kontrol eder. */
+/** Make sure every genre slug actually exists. */
 function assertGenresExist(genres) {
   if (!genres) return;
   const known = new Set(db.genres.raw().map((g) => g.slug));
@@ -185,7 +185,7 @@ const createMovie = asyncHandler(async (req, res) => {
   return created(res, movieService.serializeMovie(movie, { user: req.user }));
 });
 
-/** PUT /api/movies/:id (admin) - tam guncelleme */
+/** PUT /api/movies/:id (admin) - full update */
 const replaceMovie = asyncHandler(async (req, res) => {
   const movie = getMovieOr404(req.params.id);
   const body = validate(req.body, movieRules(true));
@@ -198,7 +198,7 @@ const replaceMovie = asyncHandler(async (req, res) => {
   return ok(res, movieService.serializeMovie(updated, { user: req.user }));
 });
 
-/** PATCH /api/movies/:id (admin) - kismi guncelleme */
+/** PATCH /api/movies/:id (admin) - partial update */
 const updateMovie = asyncHandler(async (req, res) => {
   const movie = getMovieOr404(req.params.id);
   const body = validate(req.body, movieRules(false));
@@ -215,8 +215,8 @@ const updateMovie = asyncHandler(async (req, res) => {
 
 /**
  * DELETE /api/movies/:id (admin)
- * Filme bagli tum begeni, favori, puan ve yorumlari da temizler
- * (iliskisel veritabanindaki "cascade delete" davranisinin taklidi).
+ * Also removes the movie's likes, favorites, ratings and comments
+ * (a manual "cascade delete").
  */
 const deleteMovie = asyncHandler(async (req, res) => {
   const movie = getMovieOr404(req.params.id);
@@ -235,13 +235,12 @@ const deleteMovie = asyncHandler(async (req, res) => {
 });
 
 /* =========================================================================
- *  ETKILESIMLER: BEGENME / FAVORI / IZLEME LISTESI
+ *  LIKES / FAVORITES / WATCHLIST
  * =========================================================================
- * Ucu de ayni mantikta calistigi icin tek bir fabrika fonksiyonu ile
- * uretiliyor. Boylece kod tekrari olmuyor.
- *   POST   /api/movies/:id/like          -> ekle (zaten varsa hata vermez)
- *   DELETE /api/movies/:id/like          -> kaldir
- *   POST   /api/movies/:id/like/toggle   -> varsa kaldir, yoksa ekle
+ * All three work the same way, so one factory builds the handlers:
+ *   POST   /api/movies/:id/like          -> add (no error if it already exists)
+ *   DELETE /api/movies/:id/like          -> remove
+ *   POST   /api/movies/:id/like/toggle   -> add or remove
  */
 function buildInteraction({ collection, flagName, countName }) {
   const respond = async (res, movieId, active, user) => {
@@ -290,8 +289,7 @@ const watchlist = buildInteraction({ collection: 'watchlist', flagName: 'isInWat
 
 /**
  * POST /api/movies/:id/rate  { "score": 8 }
- * Ayni kullanici tekrar puan verirse eski puani guncellenir.
- * Filmin ortalama puani her seferinde bastan hesaplanir.
+ * Rating again overwrites the previous score. The average is recalculated each time.
  */
 const rateMovie = asyncHandler(async (req, res) => {
   const movie = getMovieOr404(req.params.id);
@@ -319,7 +317,7 @@ const rateMovie = asyncHandler(async (req, res) => {
   });
 });
 
-/** DELETE /api/movies/:id/rate - kullanicinin puanini geri ceker */
+/** DELETE /api/movies/:id/rate - remove own rating */
 const unrateMovie = asyncHandler(async (req, res) => {
   const movie = getMovieOr404(req.params.id);
   const existing = db.ratings.findOne({ userId: req.user.id, movieId: movie.id });
@@ -336,7 +334,7 @@ const unrateMovie = asyncHandler(async (req, res) => {
   });
 });
 
-/** GET /api/movies/:id/ratings - filme verilen tum puanlar (puan dagilimi grafigi icin) */
+/** GET /api/movies/:id/ratings - all scores, plus the distribution for the chart */
 const listMovieRatings = asyncHandler(async (req, res) => {
   const movie = getMovieOr404(req.params.id);
   const ratings = db.ratings.find({ movieId: movie.id });

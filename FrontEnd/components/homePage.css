@@ -1,4 +1,4 @@
-/* GENEL */
+/* Base */
 
 *,
 *::before,
@@ -28,8 +28,8 @@ img {
     flex-direction: column;
 }
 
-/* NAVBAR
-   Bootstrap'te de .navbar sınıfı var, onu ezmek için "html .navbar" */
+/* Navbar
+   "html .navbar" because Bootstrap ships its own .navbar and we need to win on specificity */
 
 html .navbar {
     width: 100%;
@@ -75,7 +75,87 @@ html .navbar {
     margin: 0;
 }
 
-/* ÖNE ÇIKAN FİLMLER */
+/* Language switcher */
+
+.langSwitch {
+    position: relative;
+    z-index: 50;
+}
+
+.langSwitch.busy {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.langButton,
+.langMenu button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+}
+
+.langButton:hover,
+.langButton[aria-expanded="true"] {
+    border-color: var(--accent);
+}
+
+.flag {
+    width: 22px;
+    height: 15px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.langChevron {
+    color: var(--muted);
+    transition: transform 0.2s;
+}
+
+.langChevron.up {
+    transform: rotate(180deg);
+}
+
+.langMenu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 4px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.langMenu button {
+    width: 100%;
+    border: none;
+    white-space: nowrap;
+}
+
+.langMenu button:hover {
+    color: var(--accent);
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.langCheck {
+    margin-left: auto;
+    color: var(--accent);
+}
+
+/* Featured slider */
 
 .featured {
     width: 100%;
@@ -89,7 +169,7 @@ html .navbar {
     gap: 10px;
 }
 
-/* videonun üstüne hafif karartma, yazılar okunsun diye */
+/* Dark overlay on the video so the text stays readable */
 .featured::before {
     content: "";
     position: absolute;
@@ -108,6 +188,69 @@ html .navbar {
     object-position: center;
     z-index: 1;
     pointer-events: none;
+    /* Hidden until it actually plays, then fades in */
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.kapsayici-video.visible {
+    opacity: 1;
+}
+
+/* Poster and title fade out/in together with the video */
+.featuredContent {
+    position: relative;
+    z-index: 10;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.featuredContent.fading {
+    opacity: 0;
+    transform: translateY(6px);
+}
+
+/* Slide dots */
+
+.featuredDots {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.featuredDot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background-color: rgba(241, 241, 241, 0.35);
+    cursor: pointer;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.featuredDot:hover {
+    background-color: rgba(241, 241, 241, 0.7);
+}
+
+.featuredDot.active {
+    width: 24px;
+    background-color: var(--accent);
+}
+
+/* Respect the "reduce motion" OS setting */
+@media (prefers-reduced-motion: reduce) {
+    .kapsayici-video,
+    .featuredContent,
+    .featuredDot {
+        transition: none;
+    }
+}
+
+.header-text-card h1 {
+    font-size: 2rem;
 }
 
 .header-text-card {
@@ -142,7 +285,7 @@ html .navbar {
     letter-spacing: -1px;
 }
 
-/* FİLM LİSTELERİ */
+/* Movie rows */
 
 .films {
     background-color: var(--bg);
@@ -205,7 +348,7 @@ html .navbar {
     transform: translateY(-4px);
 }
 
-/* SCROLLBAR */
+/* Scrollbar */
 
 .filmCard::-webkit-scrollbar {
     height: 8px;
@@ -220,7 +363,7 @@ html .navbar {
     border-radius: 10px;
 }
 
-/* FİLM TÜRLERİ */
+/* Genres */
 
 .filmTypes {
     width: 100%;
@@ -241,7 +384,7 @@ html .navbar {
     text-align: center;
 }
 
-.filmTypeText h1 {
+.filmTypeText h2 {
     font-size: 32px;
     font-weight: 700;
     letter-spacing: -0.5px;
@@ -340,7 +483,7 @@ html .navbar {
     color: var(--accent);
 }
 
-/* İSTATİSTİKLER */
+/* Stats */
 
 .Statics {
     background-color: var(--bg);
@@ -384,7 +527,7 @@ html .navbar {
     color: var(--accent);
 }
 
-/* LOADING */
+/* Loading overlay */
 
 .loading {
     position: fixed;
@@ -399,7 +542,7 @@ html .navbar {
     z-index: 9999;
 }
 
-/* TABLET */
+/* Tablet */
 
 @media screen and (max-width: 1024px) {
     html .navbar {
@@ -441,7 +584,7 @@ html .navbar {
     }
 }
 
-/* MOBİL */
+/* Mobile */
 
 @media screen and (max-width: 768px) {
 
@@ -469,9 +612,21 @@ html .navbar {
         font-size: 14px;
     }
 
+    .langButton {
+        font-size: 13px;
+        padding: 5px 8px;
+    }
+
+    /* Navbar is centered on mobile, so open the menu centered too */
+    .langMenu {
+        right: 50%;
+        transform: translateX(50%);
+        min-width: 110px;
+    }
+
     .featured {
-        padding: 40px 15px;
-        align-items: center;
+        padding: 30px 16px;
+        align-items: flex-start;
     }
 
     .featured::before {
@@ -479,18 +634,24 @@ html .navbar {
     }
 
     .header-text-card {
-        font-size: 22px;
-        text-align: center;
+        text-align: left;
+    }
+
+    .header-text-card h1 {
+        font-size: 20px;
+        margin-bottom: 4px;
     }
 
     .sliderImg {
-        width: 180px;
-        height: 270px;
+        width: 150px;
+        height: 225px;
+        margin-bottom: 12px;
     }
 
     .dialog-Text {
-        font-size: 1.4rem;
-        text-align: center;
+        font-size: 1.2rem;
+        text-align: left;
+        letter-spacing: -0.5px;
     }
 
     .films {
@@ -520,7 +681,7 @@ html .navbar {
         padding: 10px;
     }
 
-    .filmTypeText h1 {
+    .filmTypeText h2 {
         font-size: 26px;
     }
 
@@ -570,12 +731,12 @@ html .navbar {
 @media screen and (max-width: 400px) {
 
     .sliderImg {
-        width: 160px;
-        height: 240px;
+        width: 130px;
+        height: 195px;
     }
 
     .dialog-Text {
-        font-size: 1.15rem;
+        font-size: 1.05rem;
     }
 
     .filmsImage {
@@ -583,8 +744,8 @@ html .navbar {
         height: 172px;
     }
 
-    .header-text-card {
-        font-size: 19px;
+    .header-text-card h1 {
+        font-size: 18px;
     }
 
     .scrollCard {

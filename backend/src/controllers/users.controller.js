@@ -18,7 +18,7 @@ function getUserOr404(idOrUsername) {
   return user;
 }
 
-/** GET /api/users - kullanici listesi (arama + sayfalama) */
+/** GET /api/users - search + paging */
 const listUsers = asyncHandler(async (req, res) => {
   let users = db.users.all();
 
@@ -38,13 +38,13 @@ const listUsers = asyncHandler(async (req, res) => {
   return paginated(res, data.map((u) => serializeUser(u, { viewer: req.user })), pagination);
 });
 
-/** GET /api/users/:idOrUsername - herkese acik profil */
+/** GET /api/users/:idOrUsername - public profile */
 const getUser = asyncHandler(async (req, res) => {
   const user = getUserOr404(req.params.id);
   return ok(res, serializeUser(user, { viewer: req.user }));
 });
 
-/** Favori / begeni / izleme listesi endpoint'lerini ureten yardimci. */
+/** Builds the favorites / likes / watchlist handlers. */
 function buildUserMovieList(collectionName) {
   return asyncHandler(async (req, res) => {
     const user = getUserOr404(req.params.id);
@@ -64,7 +64,7 @@ const getUserFavorites = buildUserMovieList('favorites');
 const getUserLikes = buildUserMovieList('likes');
 const getUserWatchlist = buildUserMovieList('watchlist');
 
-/** GET /api/users/:id/ratings - kullanicinin puanladigi filmler */
+/** GET /api/users/:id/ratings */
 const getUserRatings = asyncHandler(async (req, res) => {
   const user = getUserOr404(req.params.id);
   const ratings = db.ratings
@@ -80,7 +80,7 @@ const getUserRatings = asyncHandler(async (req, res) => {
   return paginated(res, data, pagination);
 });
 
-/** GET /api/users/:id/comments - kullanicinin yorumlari */
+/** GET /api/users/:id/comments */
 const getUserComments = asyncHandler(async (req, res) => {
   const user = getUserOr404(req.params.id);
   const comments = db.comments
@@ -93,8 +93,7 @@ const getUserComments = asyncHandler(async (req, res) => {
 
 /**
  * GET /api/users/:id/recommendations
- * Kullanicinin favori ve begenilerindeki turlerden yola cikarak
- * daha once etkilesime girmedigi filmleri onerir.
+ * Suggests unseen movies based on the genres of the user's likes and favorites.
  */
 const getRecommendations = asyncHandler(async (req, res) => {
   const user = getUserOr404(req.params.id);
@@ -105,7 +104,7 @@ const getRecommendations = asyncHandler(async (req, res) => {
     ...db.ratings.find({ userId: user.id }).map((r) => r.movieId),
   ]);
 
-  // Kullanicinin hangi turleri sevdigini agirlik olarak cikar
+  // Weight each genre by how often it shows up in the user's likes/favorites
   const weights = new Map();
   interacted.forEach((movieId) => {
     const movie = db.movies.findById(movieId);
@@ -133,12 +132,12 @@ const getRecommendations = asyncHandler(async (req, res) => {
   return ok(res, items, { basedOn });
 });
 
-/** POST /api/users (admin) - elle kullanici olusturma */
+/** POST /api/users (admin) */
 const createUser = asyncHandler(async (req, res) => {
   const body = validate(req.body, [
     { field: 'username', type: 'string', required: true, min: 3, max: 24 },
     { field: 'email', type: 'email', required: true },
-    { field: 'password', type: 'string', required: true, min: 6, max: 72 },
+    { field: 'password', type: 'string', required: true, min: 8, max: 72 },
     { field: 'fullName', type: 'string', min: 2, max: 60 },
     { field: 'role', type: 'string', enum: ['user', 'admin'] },
   ]);
@@ -161,7 +160,7 @@ const createUser = asyncHandler(async (req, res) => {
   return created(res, serializeUser(user, { viewer: req.user }));
 });
 
-/** PATCH /api/users/:id (admin veya kullanicinin kendisi) */
+/** PATCH /api/users/:id (admin or the user themselves) */
 const updateUser = asyncHandler(async (req, res) => {
   const user = getUserOr404(req.params.id);
   const isAdmin = req.user.role === 'admin';
@@ -169,7 +168,8 @@ const updateUser = asyncHandler(async (req, res) => {
   const rules = [
     { field: 'fullName', type: 'string', min: 2, max: 60 },
     { field: 'bio', type: 'string', max: 280 },
-    { field: 'avatar', type: 'url' },
+    { field: 'avatar', type: 'avatar' },
+    { field: 'language', type: 'string', enum: ['tr', 'en'] },
   ];
   if (isAdmin) {
     rules.push({ field: 'role', type: 'string', enum: ['user', 'admin'] });
@@ -185,8 +185,8 @@ const updateUser = asyncHandler(async (req, res) => {
 
 /**
  * DELETE /api/users/:id (admin)
- * Kullaniciya bagli tum begeni, favori, puan ve yorumlar da silinir,
- * ardindan etkilenen filmlerin sayaclari yeniden hesaplanir.
+ * Removes the user's likes, favorites, ratings and comments too,
+ * then recalculates the counters of every affected movie.
  */
 const deleteUser = asyncHandler(async (req, res) => {
   const user = getUserOr404(req.params.id);

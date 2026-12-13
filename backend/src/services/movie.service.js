@@ -4,14 +4,11 @@ const { db } = require('../db');
 const { round, toArray, normalizeForSearch } = require('../utils/helpers');
 
 /**
- * ============================================================
- *  FILM SERVISI
- * ============================================================
- * Controller katmani "istegi al -> cevap don" isini yapar.
- * Filtreleme, siralama, sayac guncelleme gibi is mantigi burada durur.
+ * Movie logic: filtering, sorting, counters.
+ * Controllers only deal with the request and response.
  */
 
-/** Tur slug degerlerinden tur objelerine hizli erisim icin index. */
+/** slug -> genre lookup */
 function buildGenreIndex() {
   const index = new Map();
   db.genres.raw().forEach((genre) => index.set(genre.slug, genre));
@@ -19,9 +16,8 @@ function buildGenreIndex() {
 }
 
 /**
- * Bir filmi API cevabina hazirlar.
- * Kullanici giris yapmissa "ben begendim mi / favorimde mi / kac puan verdim"
- * bilgileri de eklenir; frontend kalp ikonunu buna gore doldurur.
+ * Shapes a movie for the API. For logged in users it also adds
+ * isLiked / isFavorite / isInWatchlist / myRating.
  */
 function serializeMovie(movie, { user = null, genreIndex = null } = {}) {
   const index = genreIndex || buildGenreIndex();
@@ -58,9 +54,8 @@ function serializeMovies(movies, options = {}) {
 }
 
 /**
- * Bir filmin tum sayaclarini ham verilerden yeniden hesaplar.
- * Begeni/favori/puan degistiginde cagrilir; boylece sayaclar
- * hicbir zaman gercek veriden sapmaz.
+ * Recalculates every counter of a movie from the raw data.
+ * Called after likes/favorites/ratings change, so counts never drift.
  */
 async function recomputeMovieStats(movieId) {
   const movie = db.movies.findById(movieId);
@@ -75,8 +70,7 @@ async function recomputeMovieStats(movieId) {
   const ratingCount = scores.length;
   const rating = ratingCount ? round(scores.reduce((sum, s) => sum + s, 0) / ratingCount, 1) : 0;
 
-  // Basit populerlik formulu: etkilesimlerin agirlikli toplami.
-  // Ogrenci bunu degistirerek trend siralamasinin nasil degistigini gorebilir.
+  // Popularity = weighted sum of interactions. Tweak the weights to change "trending".
   const popularity = round(
     likeCount * 2 +
       favoriteCount * 3 +
@@ -98,7 +92,7 @@ async function recomputeMovieStats(movieId) {
   });
 }
 
-/** Desteklenen siralama alanlari. Basindaki "-" isareti azalan siralama demektir. */
+/** Sortable fields. A leading "-" means descending. */
 const SORT_FIELDS = {
   rating: (a, b) => a.rating - b.rating,
   popularity: (a, b) => a.popularity - b.popularity,
@@ -117,9 +111,9 @@ const SORT_FIELDS = {
 const SORT_KEYS = Object.keys(SORT_FIELDS);
 
 /**
- * ?sort=-rating        -> puana gore azalan
- * ?sort=year           -> yila gore artan
- * ?sort=-rating,title  -> once puan (azalan), esitse basliga gore
+ * ?sort=-rating        -> rating, high to low
+ * ?sort=year           -> year, old to new
+ * ?sort=-rating,title  -> rating first, title breaks ties
  */
 function sortMovies(movies, sortParam) {
   const parts = toArray(sortParam);
@@ -147,13 +141,12 @@ function sortMovies(movies, sortParam) {
 }
 
 /**
- * Query string parametrelerine gore filmleri filtreler.
- * Desteklenen tum parametreler README dosyasinda listelenmistir.
+ * Applies the query string filters. Full list of params is in the README.
  */
 function filterMovies(movies, query = {}) {
   let result = [...movies];
 
-  // Serbest metin arama: baslik, ozet, yonetmen ve oyuncular
+  // Free text search over title, overview, director and cast
   if (query.search) {
     const term = normalizeForSearch(query.search);
     if (term) {
@@ -166,7 +159,7 @@ function filterMovies(movies, query = {}) {
     }
   }
 
-  // Tur: ?genre=action veya ?genre=action,drama (varsayilan: herhangi biri eslesirse)
+  // ?genre=action or ?genre=action,drama (matches any by default)
   const genres = toArray(query.genre);
   if (genres.length) {
     const matchAll = String(query.genreMatch || 'any').toLowerCase() === 'all';
@@ -211,8 +204,7 @@ function filterMovies(movies, query = {}) {
 }
 
 /**
- * Benzer film onerisi: ortak tur sayisi + yil yakinligi + puan.
- * Film detay sayfasindaki "Bunlari da sevebilirsin" bolumu icin.
+ * Similar movies, scored by shared genres + how close the years are + rating.
  */
 function findSimilarMovies(movie, limit = 6) {
   return db.movies

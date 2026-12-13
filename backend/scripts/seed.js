@@ -1,21 +1,19 @@
 'use strict';
 
 /**
- * ============================================================
- *  SEED (DUMMY VERI) SCRIPTI
- * ============================================================
- *  Kullanim:
- *    npm run seed    -> veri yoksa doldurur
- *    npm run reset   -> mevcut veriyi silip bastan doldurur
+ * Seed script
  *
- *  Film adi, yili, oyuncu kadrosu, ozeti ve poster gorseli
- *  Wikipedia film veri setinden gelir (scripts/source-movies.json).
- *  Puanlar, begeniler, yorumlar ve kullanicilar ise bu script
- *  tarafindan uretilen sahte (dummy) verilerdir.
+ *   npm run seed    -> fills the database if it's empty
+ *   npm run reset   -> wipes everything and seeds again
+ *
+ * Titles, years, cast, overviews and posters come from the Wikipedia
+ * movie dataset (scripts/source-movies.json). Users, ratings, likes and
+ * comments are fake data generated here.
  */
 
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 
 const { db, loadAll, pauseAll, flushAll } = require('../src/db');
 const { hashPassword } = require('../src/utils/security');
@@ -26,8 +24,8 @@ const SOURCE = require('./source-movies.json');
 const META = require('./movie-meta');
 
 // ---------------------------------------------------------------------------
-// Deterministik rastgelelik: her calistirmada AYNI dummy veri uretilir.
-// Boylece ogrenci ile ayni veriyi konusabilirsiniz.
+// Seeded random: every run produces the exact same data,
+// so everyone working on the project sees the same movies and numbers.
 // ---------------------------------------------------------------------------
 function mulberry32(seed) {
   return function random() {
@@ -48,14 +46,14 @@ const pickMany = (arr, n) => {
   while (copy.length && out.length < n) out.push(copy.splice(Math.floor(rnd() * copy.length), 1)[0]);
   return out;
 };
-/** Gecmise dogru rastgele bir tarih uretir (son 400 gun icinde). */
+/** Random date within the last 400 days. */
 const randomDate = (maxDaysAgo = 400) => {
-  const base = Date.UTC(2025, 5, 1); // sabit referans: 1 Haziran 2025
+  const base = Date.UTC(2025, 5, 1); // fixed reference date: 1 June 2025
   return new Date(base - randInt(0, maxDaysAgo) * 86400000 - randInt(0, 86399) * 1000).toISOString();
 };
 
 // ---------------------------------------------------------------------------
-// TURLER
+// GENRES
 // ---------------------------------------------------------------------------
 const GENRE_INFO = {
   Action: { nameTr: 'Aksiyon', color: '#ef4444', icon: 'zap', emoji: '💥' },
@@ -110,7 +108,7 @@ const GENRE_DESC = {
 };
 
 // ---------------------------------------------------------------------------
-// KULLANICILAR  (hepsinin şifresi: 123456)
+// USERS  (passwords: see generatePassword below)
 // ---------------------------------------------------------------------------
 const USERS = [
   { username: 'admin', fullName: 'Site Yöneticisi', role: 'admin', bio: 'Bu API demo projesinin yöneticisi.' },
@@ -156,7 +154,7 @@ const USERS = [
 ];
 
 // ---------------------------------------------------------------------------
-// YORUM SABLONLARI (puana gore secilir)
+// COMMENT TEMPLATES (picked by score)
 // ---------------------------------------------------------------------------
 const POSITIVE_COMMENTS = [
   'Yıllar sonra tekrar izledim, hâlâ ilk günkü gibi etkiliyor.',
@@ -215,15 +213,37 @@ const SPOILER_COMMENTS = [
 ];
 
 // ---------------------------------------------------------------------------
-// YARDIMCILAR
+// HELPERS
 // ---------------------------------------------------------------------------
 
-/** Film adından YouTube fragman arama bağlantısı üretir. */
+/**
+ * Random 16 character password. Uses crypto, not the seeded random above,
+ * otherwise every fresh install would end up with the same "random" passwords.
+ */
+function generatePassword() {
+  const alphabet = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({ length: 16 }, () => alphabet[crypto.randomInt(alphabet.length)]).join('');
+}
+
+/** Generated passwords are shown once and never written to disk. Not logged in production. */
+function printCredentials(list) {
+  if (!list.length) return;
+  if (process.env.NODE_ENV === 'production') {
+    console.log('   ! Rastgele sifreler uretildi ama production oldugu icin loglanmadi.');
+    console.log('     SEED_ADMIN_PASSWORD ve SEED_USER_PASSWORD ile kendiniz belirleyin.');
+    return;
+  }
+  const width = Math.max(...list.map(([u]) => u.length));
+  console.log('\n   Uretilen sifreler (sadece bir kez gosterilir, bir yere kaydedin):');
+  list.forEach(([u, p]) => console.log(`     ${u.padEnd(width)}  ${p}`));
+}
+
+/** YouTube trailer search link for a title. */
 function trailerLink(title, year) {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${title} ${year} trailer`)}`;
 }
 
-/** Filmin türlerine göre kısa bir Türkçe slogan üretir (dummy). */
+/** Short Turkish tagline based on the genres (placeholder text). */
 function makeTagline(genresTr, year) {
   const templates = [
     `${genresTr[0]} sevenler için ${year} yapımı bir klasik.`,
@@ -236,7 +256,7 @@ function makeTagline(genresTr, year) {
 }
 
 // ---------------------------------------------------------------------------
-// ANA AKIS
+// MAIN
 // ---------------------------------------------------------------------------
 async function seed() {
   const force = process.argv.includes('--force') || process.argv.includes('-f');
@@ -250,14 +270,13 @@ async function seed() {
 
   console.log('\n🌱  Dummy veriler oluşturuluyor...\n');
 
-  // Binlerce kayıt eklenirken her adımda diske yazmamak için toplu işlem
-  // modunu açıyoruz; değişiklikler en sonda tek seferde kaydedilir.
+  // Thousands of inserts: batch them and write to disk once at the end
   pauseAll();
 
-  // --- 0) Temizlik --------------------------------------------------------
+  // --- 0) Clean up --------------------------------------------------------
   for (const collection of Object.values(db)) await collection.clear();
 
-  // --- 1) Türler ----------------------------------------------------------
+  // --- 1) Genres ----------------------------------------------------------
   const usedGenres = [...new Set(SOURCE.flatMap((m) => m.genres))].sort();
   const genreDocs = usedGenres.map((name) => {
     const info = GENRE_INFO[name] || { nameTr: name, color: '#6366f1', icon: 'film', emoji: '🎬' };
@@ -276,25 +295,33 @@ async function seed() {
   await db.genres.insertMany(genreDocs);
   console.log(`   ✓ ${genreDocs.length} tür eklendi`);
 
-  // --- 2) Kullanıcılar ----------------------------------------------------
-  const passwordHash = hashPassword('123456');
-  const userDocs = USERS.map((user, index) => ({
-    id: `us_${String(index + 1).padStart(3, '0')}`,
-    username: user.username,
-    email: `${user.username}@movieapi.dev`,
-    password: passwordHash,
-    fullName: user.fullName,
-    avatar: `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(user.username)}`,
-    bio: user.bio,
-    role: user.role,
-    isActive: true,
-    createdAt: randomDate(500),
-    lastLoginAt: randomDate(30),
-  }));
+  // --- 2) Users -----------------------------------------------------------
+  // SEED_ADMIN_PASSWORD / SEED_USER_PASSWORD let you pick the passwords.
+  // Otherwise every account gets its own random one, printed once below.
+  const credentials = [];
+  const userDocs = USERS.map((user, index) => {
+    const fromEnv = user.role === 'admin' ? process.env.SEED_ADMIN_PASSWORD : process.env.SEED_USER_PASSWORD;
+    const plain = fromEnv || generatePassword();
+    if (!fromEnv) credentials.push([user.username, plain]);
+    return {
+      id: `us_${String(index + 1).padStart(3, '0')}`,
+      username: user.username,
+      email: `${user.username}@movieapi.dev`,
+      password: hashPassword(plain),
+      fullName: user.fullName,
+      avatar: `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(user.username)}`,
+      bio: user.bio,
+      role: user.role,
+      isActive: true,
+      createdAt: randomDate(500),
+      lastLoginAt: randomDate(30),
+    };
+  });
   await db.users.insertMany(userDocs);
-  console.log(`   ✓ ${userDocs.length} kullanıcı eklendi (şifre: 123456)`);
+  console.log(`   ✓ ${userDocs.length} kullanıcı eklendi`);
+  printCredentials(credentials);
 
-  // --- 3) Filmler ---------------------------------------------------------
+  // --- 3) Movies ----------------------------------------------------------
   const countries = ['United States', 'United Kingdom', 'New Zealand', 'Canada', 'Australia'];
   const movieDocs = SOURCE.map((source, index) => {
     const meta = META[source.title] || {};
@@ -338,7 +365,7 @@ async function seed() {
       popularity: 0,
       createdBy: 'us_001',
       createdAt: randomDate(400),
-      // seed sırasında kullanılan gizli kalite katsayısı (kayda yazılmaz)
+      // hidden quality score, only used while seeding (not saved)
       _base: round(6.6 + rnd() * 2.6, 2),
     };
   });
@@ -347,7 +374,7 @@ async function seed() {
   await db.movies.insertMany(movieDocs.map(({ _base, ...rest }) => rest));
   console.log(`   ✓ ${movieDocs.length} film eklendi (gerçek poster görselleriyle)`);
 
-  // --- 4) Beğeni / favori / izleme listesi / puanlar ----------------------
+  // --- 4) Likes / favorites / watchlist / ratings ------------------------
   const movieIds = movieDocs.map((m) => m.id);
   const userIds = userDocs.map((u) => u.id);
 
@@ -357,12 +384,12 @@ async function seed() {
   const ratings = [];
   const ratingByUserMovie = new Map();
 
-  // Etkileşimleri film başına üretiyoruz; böylece her filmin makul
-  // sayıda oyu, beğenisi ve favorisi olur (ortalama puanlar tutarlı çıkar).
+  // Generated per movie so every film ends up with a sensible number
+  // of votes, likes and favorites (keeps the averages believable)
   for (const movieId of movieIds) {
     const base = baseByMovie.get(movieId);
-    // Kaliteli filmler daha çok etkileşim alsın
-    const popularityBias = (base - 6.6) / 2.6; // 0 ile 1 arası
+    // Better movies get more activity
+    const popularityBias = (base - 6.6) / 2.6; // 0..1
 
     const likers = pickMany(userIds, randInt(6, 18) + Math.round(popularityBias * 14));
     likers.forEach((userId) => likes.push({ userId, movieId, createdAt: randomDate(300) }));
@@ -392,7 +419,7 @@ async function seed() {
     `   ✓ ${likes.length} beğeni, ${favorites.length} favori, ${watchlist.length} izleme listesi, ${ratings.length} puan eklendi`
   );
 
-  // --- 5) Yorumlar ve cevaplar -------------------------------------------
+  // --- 5) Comments and replies -------------------------------------------
   const comments = [];
   let commentCounter = 0;
 
@@ -428,7 +455,7 @@ async function seed() {
     }
   }
 
-  // Bazı yorumlara cevap yaz
+  // Add replies to some of them
   const rootComments = [...comments];
   for (const parent of rootComments) {
     if (rnd() > 0.28) continue;
@@ -458,7 +485,7 @@ async function seed() {
 
   await db.comments.insertMany(comments);
 
-  // Yorum beğenileri
+  // Comment likes
   const commentLikes = [];
   for (const comment of comments) {
     const likers = pickMany(userIds, randInt(0, 6));
@@ -467,7 +494,7 @@ async function seed() {
   await db.commentLikes.insertMany(commentLikes);
   console.log(`   ✓ ${comments.length} yorum ve ${commentLikes.length} yorum beğenisi eklendi`);
 
-  // --- 6) Sayaçları hesapla ve öne çıkanları belirle ---------------------
+  // --- 6) Recalculate counters, pick featured movies ---------------------
   for (const movieId of movieIds) await movieService.recomputeMovieStats(movieId);
   for (const comment of comments) {
     const likeCount = db.commentLikes.count({ commentId: comment.id });
@@ -475,7 +502,7 @@ async function seed() {
     await db.comments.updateById(comment.id, { likeCount, replyCount });
   }
 
-  // Biriken değişiklikleri diske yaz
+  // Flush everything to disk
   await flushAll();
   pauseAll();
 
@@ -489,7 +516,7 @@ async function seed() {
 
   await flushAll();
 
-  // --- 7) Özet ------------------------------------------------------------
+  // --- 7) Summary ---------------------------------------------------------
   const top = db.movies
     .all()
     .sort((a, b) => b.rating - a.rating)
@@ -509,8 +536,7 @@ async function seed() {
   console.log('\n✅  Hazır! Sunucuyu başlatmak için:  npm start\n');
 }
 
-// Doğrudan çalıştırıldıysa (npm run seed) hemen başla.
-// require ile çağrıldıysa sadece fonksiyonu dışarı ver.
+// Run right away with `npm run seed`, just export the function when required
 if (require.main === module) {
   seed().catch((err) => {
     console.error('\n❌  Seed sırasında hata:', err);

@@ -5,18 +5,19 @@ const ApiError = require('../utils/ApiError');
 const { verifyToken } = require('../utils/security');
 const { omit } = require('../utils/helpers');
 
-/** Authorization: Bearer <token> header'indan token'i cikarir. */
+/** Pull the token out of `Authorization: Bearer <token>`. */
 function extractToken(req) {
   const header = req.headers.authorization || '';
   if (header.startsWith('Bearer ')) return header.slice(7).trim();
-  // Kolaylik olsun diye ?token=... da destekleniyor (sadece egitim amacli)
-  if (req.query.token) return String(req.query.token);
+  // ?token=... is accepted for quick testing in the browser.
+  // Disabled in production: URLs end up in logs and browser history.
+  if (req.query.token && process.env.NODE_ENV !== 'production') return String(req.query.token);
   return null;
 }
 
 /**
- * Token varsa kullaniciyi req.user'a koyar, yoksa sessizce devam eder.
- * Film listesinde "bu filmi begendim mi?" bilgisini donebilmek icin kullanilir.
+ * Sets req.user when a valid token is present, otherwise just continues.
+ * Lets public endpoints add per-user fields like isLiked.
  */
 function optionalAuth(req, res, next) {
   const token = extractToken(req);
@@ -30,7 +31,7 @@ function optionalAuth(req, res, next) {
   return next();
 }
 
-/** Token zorunlu. Yoksa 401 doner. */
+/** Token required, 401 without one. */
 function requireAuth(req, res, next) {
   const token = extractToken(req);
   if (!token) return next(ApiError.unauthorized('Token gonderilmedi. Authorization: Bearer <token>'));
@@ -45,7 +46,7 @@ function requireAuth(req, res, next) {
   return next();
 }
 
-/** Sadece belirtilen rollere izin verir: requireRole('admin') */
+/** requireRole('admin') */
 function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.user) return next(ApiError.unauthorized());
@@ -57,8 +58,7 @@ function requireRole(...roles) {
 }
 
 /**
- * Kayit sahibi ya da admin olmayi zorunlu kilar.
- * Ornek: kullanici sadece kendi yorumunu silebilir, admin hepsini silebilir.
+ * Owner or admin only, e.g. users can delete their own comments, admins can delete any.
  */
 function requireOwnerOrAdmin(getOwnerId) {
   return (req, res, next) => {

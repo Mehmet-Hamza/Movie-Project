@@ -4,12 +4,12 @@ const pkg = require('../../package.json');
 const schemas = require('./schemas');
 
 /* ------------------------------------------------------------------ */
-/*  Kısa yollar: aynı yanıt yapılarını tekrar tekrar yazmamak için     */
+/*  Helpers for the response shapes used everywhere                   */
 /* ------------------------------------------------------------------ */
 
 const json = (schema) => ({ content: { 'application/json': { schema } } });
 
-/** { success, data: <şema> } */
+/** { success, data: <schema> } */
 const dataOf = (ref, isArray = false) =>
   json({
     allOf: [
@@ -56,7 +56,7 @@ const bodyOf = (properties, required = []) => ({
 const secured = [{ bearerAuth: [] }];
 
 /* ------------------------------------------------------------------ */
-/*  Tekrar eden parametreler                                          */
+/*  Shared parameters                                                 */
 /* ------------------------------------------------------------------ */
 
 const parameters = {
@@ -93,12 +93,12 @@ const P = (name) => ({ $ref: `#/components/parameters/${name}` });
 const LIST_FILTERS = ['Search', 'Genre', 'GenreMatch', 'YearMin', 'YearMax', 'MinRating', 'MaxRating', 'Director', 'Cast', 'Featured', 'Sort', 'Page', 'Limit', 'Delay'].map(P);
 
 /* ------------------------------------------------------------------ */
-/*  Endpoint tanımları                                                 */
+/*  Endpoints                                                         */
 /* ------------------------------------------------------------------ */
 
 const paths = {};
 
-/* ---------------------------- Kimlik ------------------------------ */
+/* ------------------------------ Auth ------------------------------ */
 
 paths['/auth/register'] = {
   post: {
@@ -108,8 +108,9 @@ paths['/auth/register'] = {
     requestBody: bodyOf({
       username: { type: 'string', minLength: 3, maxLength: 24, example: 'yenikullanici' },
       email: { type: 'string', format: 'email', example: 'yeni@ornek.com' },
-      password: { type: 'string', minLength: 6, example: '123456' },
+      password: { type: 'string', minLength: 8, example: 'guclu-bir-sifre' },
       fullName: { type: 'string', example: 'Yeni Kullanıcı' },
+      language: { type: 'string', enum: ['tr', 'en'], default: 'tr' },
     }, ['username', 'email', 'password']),
     responses: { 201: { description: 'Oluşturuldu', ...dataOf('AuthResponse') }, 409: ERR[409], 422: ERR[422] },
   },
@@ -119,10 +120,10 @@ paths['/auth/login'] = {
   post: {
     tags: ['Kimlik Doğrulama'],
     summary: 'Giriş yap',
-    description: 'identifier alanına kullanıcı adı **veya** e-posta yazılabilir. Tüm demo hesaplarının şifresi 123456.',
+    description: 'identifier alanına kullanıcı adı **veya** e-posta yazılabilir. 15 dakikada en fazla 10 deneme yapılabilir.',
     requestBody: bodyOf({
       identifier: { type: 'string', example: 'admin', description: 'Kullanıcı adı veya e-posta' },
-      password: { type: 'string', example: '123456' },
+      password: { type: 'string', example: 'SIFRENIZ' },
     }, ['identifier', 'password']),
     responses: { 200: { description: 'Giriş başarılı', ...dataOf('AuthResponse') }, 401: ERR[401], 422: ERR[422] },
   },
@@ -138,7 +139,8 @@ paths['/auth/me'] = {
     requestBody: bodyOf({
       fullName: { type: 'string', example: 'Yeni Ad' },
       bio: { type: 'string', maxLength: 280, example: 'Film izlemeyi seviyorum.' },
-      avatar: { type: 'string', format: 'uri' },
+      avatar: { type: 'string', description: 'https adresi veya data:image/(png|jpeg|webp);base64,... (en fazla ~200 KB)' },
+      language: { type: 'string', enum: ['tr', 'en'] },
       email: { type: 'string', format: 'email' },
     }),
     responses: { 200: { description: 'Güncellendi', ...dataOf('User') }, 401: ERR[401], 409: ERR[409], 422: ERR[422] },
@@ -149,14 +151,26 @@ paths['/auth/me/password'] = {
   patch: {
     tags: ['Kimlik Doğrulama'], summary: 'Şifre değiştir', security: secured,
     requestBody: bodyOf({
-      currentPassword: { type: 'string', example: '123456' },
-      newPassword: { type: 'string', minLength: 6, example: 'yenisifre' },
+      currentPassword: { type: 'string', example: 'eski-sifre' },
+      newPassword: { type: 'string', minLength: 8, example: 'yeni-guclu-sifre' },
     }, ['currentPassword', 'newPassword']),
     responses: { 200: { description: 'Şifre güncellendi' }, 401: ERR[401], 422: ERR[422] },
   },
 };
 
-/* ---------------------------- Filmler ----------------------------- */
+paths['/auth/me/onboarding'] = {
+  patch: {
+    tags: ['Kimlik Doğrulama'], summary: 'Karşılama / sayfa turu görüldü', security: secured,
+    description: 'Yeni hesaplarda karşılama ekranının ve sayfa turlarının bir daha gösterilmemesi için kullanılır.',
+    requestBody: bodyOf({
+      welcomed: { type: 'boolean', example: true },
+      page: { type: 'string', enum: ['home', 'movies', 'movie', 'watchlist', 'profile'] },
+    }),
+    responses: { 200: { description: 'Kaydedildi' }, 401: ERR[401], 422: ERR[422] },
+  },
+};
+
+/* ----------------------------- Movies ----------------------------- */
 
 const movieBody = {
   title: { type: 'string', example: 'Yeni Film' },
@@ -266,7 +280,7 @@ paths['/movies/{id}/similar'] = {
   },
 };
 
-/* ------------------- Beğeni / favori / izleme listesi -------------- */
+/* ----------------- Likes / favorites / watchlist ------------------ */
 
 const interaction = (label, pathSuffix, verb) => ({
   tags: ['Beğeni, Favori, Puan'],
@@ -318,7 +332,7 @@ paths['/movies/{id}/ratings'] = {
   },
 };
 
-/* ---------------------------- Yorumlar ---------------------------- */
+/* ---------------------------- Comments ---------------------------- */
 
 paths['/movies/{id}/comments'] = {
   get: {
@@ -387,7 +401,7 @@ paths['/comments/{id}/like'] = {
   },
 };
 
-/* ----------------------------- Türler ----------------------------- */
+/* ----------------------------- Genres ----------------------------- */
 
 const genreId = { name: 'id', in: 'path', required: true, schema: { type: 'string', default: 'action' }, description: 'Tür id\'si veya slug' };
 
@@ -434,7 +448,7 @@ paths['/genres/{id}/movies'] = {
   },
 };
 
-/* --------------------------- Kullanıcılar ------------------------- */
+/* ----------------------------- Users ------------------------------ */
 
 const userId = { name: 'id', in: 'path', required: true, schema: { type: 'string', default: 'elif' }, description: 'Kullanıcı id\'si veya kullanıcı adı' };
 
@@ -506,7 +520,7 @@ paths['/users/{id}/recommendations'] = {
   },
 };
 
-/* ------------------------------- Ben ------------------------------ */
+/* ------------------------------- Me ------------------------------- */
 
 const meEndpoint = (summary, ref, paged) => ({
   get: {
@@ -525,7 +539,7 @@ paths['/me/ratings'] = meEndpoint('Puanladıklarım', 'Movie', true);
 paths['/me/comments'] = meEndpoint('Yorumlarım', 'Comment', true);
 paths['/me/recommendations'] = meEndpoint('Bana özel öneriler', 'Movie', false);
 
-/* --------------------------- İstatistik --------------------------- */
+/* ----------------------------- Stats ------------------------------ */
 
 paths['/stats/overview'] = {
   get: {
@@ -557,7 +571,7 @@ paths['/health'] = {
 };
 
 /* ------------------------------------------------------------------ */
-/*  OpenAPI dokümanı                                                   */
+/*  OpenAPI document                                                  */
 /* ------------------------------------------------------------------ */
 
 module.exports = {
@@ -570,7 +584,7 @@ module.exports = {
       '',
       '### Nasıl kullanılır?',
       '1. Sağ üstteki **Authorize** düğmesine basın.',
-      '2. Önce `POST /auth/login` ucunu `{ "identifier": "admin", "password": "123456" }` gövdesiyle deneyin.',
+      '2. Önce `POST /auth/login` ucunu `{ "identifier": "admin", "password": "<şifreniz>" }` gövdesiyle deneyin.',
       '3. Dönen `data.token` değerini kopyalayıp Authorize kutusuna yapıştırın.',
       '4. Artık kilit simgeli (🔒) tüm uçları buradan deneyebilirsiniz.',
       '',
@@ -578,7 +592,7 @@ module.exports = {
       'Tüm başarılı yanıtlar `{ success: true, data, meta }`, hatalar `{ success: false, error: { code, message, details } }` şeklindedir.',
       '',
       '### Test hesapları',
-      '`admin` (yönetici) ve `elif`, `mert`, `zeynep` gibi 39 normal kullanıcı. Hepsinin şifresi **123456**.',
+      '`admin` (yönetici) ve `elif`, `mert`, `zeynep` gibi 39 normal kullanıcı. Şifreler `npm run reset` sırasında rastgele üretilir.',
       '',
       '### İpuçları',
       '- Token gönderdiğinizde filmler `isLiked`, `isFavorite`, `isInWatchlist`, `myRating` alanlarıyla gelir.',

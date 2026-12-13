@@ -4,7 +4,7 @@ const router = require('express').Router();
 const users = require('../controllers/users.controller');
 const { optionalAuth, requireAuth, requireRole, requireOwnerOrAdmin } = require('../middleware/auth');
 
-/** Kullanici kendi profilini duzenleyebilir, admin herkesinkini. */
+/** Users can edit themselves, admins can edit anyone. */
 const userOwner = requireOwnerOrAdmin((req) => {
   const user = users.getUserOr404(req.params.id);
   return user.id;

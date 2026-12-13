@@ -3,8 +3,7 @@
 const { db } = require('../db');
 
 /**
- * Yorumu API cevabina hazirlar: yazar bilgisi, begeni sayisi,
- * "ben begendim mi" bayragi ve varsa cevaplar (replies).
+ * Shapes a comment for the API: author, like count, isLikedByMe and replies.
  */
 function serializeComment(comment, { user = null, withReplies = false, withMovie = false } = {}) {
   const author = db.users.findById(comment.userId);
@@ -35,7 +34,7 @@ function serializeComment(comment, { user = null, withReplies = false, withMovie
   return result;
 }
 
-/** Bir yorumun begeni sayacini yeniden hesaplar. */
+/** Recount a comment's likes. */
 async function recomputeCommentStats(commentId) {
   const likeCount = db.commentLikes.count({ commentId });
   const replyCount = db.comments.count((c) => c.parentId === commentId && !c.isDeleted);

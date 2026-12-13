@@ -5,7 +5,7 @@ const { db } = require('../db');
 const comments = require('../controllers/comments.controller');
 const { optionalAuth, requireAuth, requireOwnerOrAdmin } = require('../middleware/auth');
 
-/** Yorumun sahibini bulur; sadece sahibi ya da admin duzenleyip silebilir. */
+/** Resolves the comment author for requireOwnerOrAdmin. */
 const commentOwner = requireOwnerOrAdmin((req) => {
   const comment = db.comments.findById(req.params.id);
   return comment ? comment.userId : null;

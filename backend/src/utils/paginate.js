@@ -4,10 +4,8 @@ const config = require('../config');
 const { clamp } = require('./helpers');
 
 /**
- * ?page=2&limit=20 parametrelerini okuyup diziyi sayfalar.
- * Frontend'in sonsuz kaydirma / sayfalama yapabilmesi icin
- * meta.pagination icinde toplam sayfa, sonraki sayfa var mi gibi
- * bilgileri de doner.
+ * Pages an array using ?page=2&limit=20.
+ * meta.pagination carries totals and hasNext/hasPrev for the frontend.
  */
 function paginate(items, query = {}) {
   const page = Math.max(1, parseInt(query.page, 10) || 1);

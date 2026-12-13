@@ -74,12 +74,13 @@ npm run reset    # dummy verileri sıfırdan üretir</pre>
 
   <h2>Test hesapları</h2>
   <table>
-    <thead><tr><th>Kullanıcı adı</th><th>Şifre</th><th>Rol</th></tr></thead>
+    <thead><tr><th>Kullanıcı adı</th><th>Rol</th></tr></thead>
     <tbody>
-      <tr><td><code>admin</code></td><td><code>123456</code></td><td>Yönetici — film/tür ekleme, silme</td></tr>
-      <tr><td><code>elif</code>, <code>mert</code>, <code>zeynep</code>, …</td><td><code>123456</code></td><td>Normal kullanıcı (toplam 39 kişi)</td></tr>
+      <tr><td><code>admin</code></td><td>Yönetici — film/tür ekleme, silme</td></tr>
+      <tr><td><code>elif</code>, <code>mert</code>, <code>zeynep</code>, …</td><td>Normal kullanıcı (toplam 39 kişi)</td></tr>
     </tbody>
   </table>
+  <p>Şifreler herkese açık değildir. <code>npm run reset</code> her hesap için rastgele bir şifre üretip terminalde bir kez gösterir.</p>
 
   <h2>İlk isteğiniz</h2>
   <pre>// Filmleri puana göre sıralı getir
@@ -94,7 +95,7 @@ console.log(json.meta.pagination); // { page, limit, total, totalPages, hasNextP
 const login = await fetch("http://localhost:4000/api/auth/login", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ identifier: "elif", password: "123456" })
+  body: JSON.stringify({ identifier: "elif", password: "SIFRENIZ" })
 }).then(r =&gt; r.json());
 
 const token = login.data.token;

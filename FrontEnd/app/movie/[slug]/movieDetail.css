@@ -1,5 +1,5 @@
 
-/* GENEL TASARIM */
+/* Layout */
 .movieDetail {
     background-color: var(--bg);
     color: var(--text);
@@ -11,7 +11,7 @@
     gap: 30px;
 }
 
-/* FİLM DETAY ALANI */
+/* Movie details */
 .cardDetail {
     background-color: var(--surface);
     border: 1px solid var(--line);
@@ -24,7 +24,7 @@
     align-items: flex-start;
 }
 
-/* POSTER */
+/* Poster */
 .posterDetails {
     display: flex;
     flex-direction: column;
@@ -46,7 +46,7 @@
     border-radius: 10px;
 }
 
-/* FİLM BİLGİLERİ */
+/* Movie info */
 .movieProperty {
     flex: 1;
     min-width: 0;
@@ -89,7 +89,7 @@
     max-width: 750px;
 }
 
-/* BEĞENİ VE POPÜLERLİK */
+/* Like and favorite */
 .likeAndPopuler {
     display: flex;
     gap: 20px;
@@ -132,7 +132,7 @@
     background-color: var(--accent-dark);
 }
 
-/* PUANLAMA */
+/* Rating */
 .RatingHeader {
     margin-top: 30px;
     margin-bottom: 15px;
@@ -159,7 +159,7 @@
     transform: scale(1.2);
 }
 
-/* BENZER FİLMLER */
+/* Similar movies */
 .SimilarMovies {
     background-color: var(--surface);
     border: 1px solid var(--line);
@@ -240,7 +240,7 @@
     width: 100%;
 }
 
-/* 3. satır puan */
+/* 3rd row: rating */
 .similarMoviesUL .TextMovies:nth-child(3) {
     color: var(--accent);
     font-weight: 600;
@@ -261,7 +261,7 @@
     text-overflow: ellipsis;
 }
 
-/* PUAN GRAFİĞİ */
+/* Rating chart */
 .scoreGraph {
     background-color: var(--surface);
     border: 1px solid var(--line);
@@ -284,7 +284,7 @@
     overflow-x: auto;
 }
 
-/* YORUMLAR */
+/* Comments */
 .comments {
     margin-top: 30px;
     padding: 15px 0;
@@ -555,7 +555,7 @@
     background-color: var(--accent-dark);
 }
 
-/* TABLET */
+/* Tablet */
 @media (max-width: 900px) {
 
     .movieDetail {
@@ -586,7 +586,7 @@
     }
 }
 
-/* MOBİL */
+/* Mobile */
 @media (max-width: 600px) {
 
     .movieDetail {

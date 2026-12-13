@@ -1,0 +1,207 @@
+/* Welcome screen */
+
+.welcomeScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 24px;
+    text-align: center;
+    /* faint warm glow behind the greeting, fading to near black */
+    background:
+        radial-gradient(ellipse 40% 18% at center, rgba(224, 164, 88, 0.08), transparent 70%),
+        radial-gradient(ellipse at center, #15161a 0%, #050506 70%);
+    cursor: pointer;
+    animation: welcomeIn 0.5s ease-out both;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.welcomeScreen.leaving {
+    opacity: 0;
+    transform: scale(1.04);
+}
+
+.welcomeGreeting {
+    margin: 0;
+    padding: 0 0.15em 0.1em;
+    font-size: clamp(4rem, 14vw, 8.5rem);
+    line-height: 1.2;
+    color: transparent;
+    background: linear-gradient(90deg, #ffffff 0%, #f6dcb4 35%, var(--accent) 55%, #ffffff 80%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+
+    /* Wipes in from left to right, like it's being written */
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    -webkit-mask-size: 300% 100%;
+    mask-size: 300% 100%;
+    animation:
+        welcomeWrite 2s cubic-bezier(0.55, 0.1, 0.3, 1) 0.3s both,
+        welcomeShimmer 4s ease-in-out 0.3s infinite alternate;
+}
+
+.welcomeSubtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    animation: welcomeRise 0.8s ease-out 1.7s both;
+}
+
+.welcomeHint {
+    position: absolute;
+    bottom: 32px;
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    animation: welcomeRise 0.8s ease-out 2.4s both;
+}
+
+@keyframes welcomeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes welcomeWrite {
+    from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+    to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+
+@keyframes welcomeShimmer {
+    from { background-position: 0% 0; }
+    to { background-position: 100% 0; }
+}
+
+@keyframes welcomeRise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Page tour */
+
+.tourLayer {
+    position: fixed;
+    inset: 0;
+    z-index: 3500;
+}
+
+.tourBlocker {
+    position: fixed;
+    inset: 0;
+}
+
+.tourSpotlight {
+    position: fixed;
+    border-radius: 12px;
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    box-shadow: 0 0 0 9999px rgba(5, 5, 6, 0.75);
+    pointer-events: none;
+    transition: top 0.35s ease, left 0.35s ease, width 0.35s ease, height 0.35s ease;
+    animation: tourPulse 2s ease-in-out infinite;
+}
+
+@keyframes tourPulse {
+    0%, 100% { outline-color: var(--accent); }
+    50% { outline-color: rgba(224, 164, 88, 0.45); }
+}
+
+.tourCard {
+    position: fixed;
+    padding: 16px 18px 14px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    color: var(--text);
+    transition: top 0.35s ease, left 0.35s ease, opacity 0.25s ease;
+}
+
+.tourStep {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.tourCard h3 {
+    margin: 4px 0 6px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.tourCard p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.tourActions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.tourNav {
+    display: flex;
+    gap: 8px;
+}
+
+.tourActions button {
+    border: none;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 7px 14px;
+    cursor: pointer;
+}
+
+.tourSkip {
+    background: none;
+    color: var(--muted);
+    padding-left: 0 !important;
+}
+
+.tourSkip:hover {
+    color: var(--text);
+}
+
+.tourBack {
+    background-color: transparent;
+    color: var(--text);
+    border: 1px solid var(--line) !important;
+}
+
+.tourNext {
+    background-color: var(--accent);
+    color: #1b1d22;
+}
+
+.tourNext:hover {
+    background-color: var(--accent-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .welcomeGreeting,
+    .welcomeSubtitle,
+    .welcomeHint,
+    .tourSpotlight {
+        animation: none;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .tourSpotlight,
+    .tourCard {
+        transition: none;
+    }
+}

@@ -4,17 +4,17 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const config = require('../config');
 
-/** Duz metin sifreyi hash'ler. Veritabaninda asla duz sifre tutulmaz. */
+/** bcrypt hash, plain passwords are never stored. */
 function hashPassword(plain) {
   return bcrypt.hashSync(plain, 10);
 }
 
-/** Girilen sifre ile kayitli hash'i karsilastirir. */
+/** Compare a password against the stored hash. */
 function verifyPassword(plain, hash) {
   return bcrypt.compareSync(plain, hash);
 }
 
-/** Kullanicidan JWT uretir. Frontend bunu Authorization header'inda gonderir. */
+/** Sign a JWT for the user. The frontend sends it as `Authorization: Bearer ...`. */
 function signToken(user) {
   return jwt.sign(
     { sub: user.id, username: user.username, role: user.role },
@@ -23,7 +23,7 @@ function signToken(user) {
   );
 }
 
-/** Token'i dogrular; gecersizse null doner. */
+/** Verify a token, null if invalid or expired. */
 function verifyToken(token) {
   try {
     return jwt.verify(token, config.jwt.secret);

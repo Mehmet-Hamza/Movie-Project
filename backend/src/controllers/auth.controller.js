@@ -8,17 +8,20 @@ const { ok, created } = require('../utils/response');
 const { hashPassword, verifyPassword, signToken } = require('../utils/security');
 const { serializeUser } = require('../services/user.service');
 
+const LANGUAGES = ['tr', 'en'];
+const ONBOARDING_PAGES = ['home', 'movies', 'movie', 'watchlist', 'profile'];
+
 /**
  * POST /api/auth/register
- * Yeni kullanici olusturur ve dogrudan token doner
- * (kayittan sonra tekrar giris yapmaya gerek kalmasin diye).
+ * Creates the user and returns a token right away, so there's no extra login step.
  */
 const register = asyncHandler(async (req, res) => {
   const body = validate(req.body, [
     { field: 'username', type: 'string', required: true, min: 3, max: 24 },
     { field: 'email', type: 'email', required: true },
-    { field: 'password', type: 'string', required: true, min: 6, max: 72 },
+    { field: 'password', type: 'string', required: true, min: 8, max: 72 },
     { field: 'fullName', type: 'string', min: 2, max: 60 },
+    { field: 'language', type: 'string', enum: LANGUAGES, default: 'tr' },
   ]);
 
   const username = body.username.toLowerCase();
@@ -40,6 +43,9 @@ const register = asyncHandler(async (req, res) => {
     bio: '',
     role: 'user',
     isActive: true,
+    language: body.language,
+    // Only new accounts get this, older ones never see the welcome screen or tours
+    onboarding: { welcomed: false, pages: [] },
   });
 
   return created(res, {
@@ -50,7 +56,7 @@ const register = asyncHandler(async (req, res) => {
 
 /**
  * POST /api/auth/login
- * Kullanici adi VEYA e-posta ile giris yapilabilir.
+ * `identifier` can be either the username or the email.
  */
 const login = asyncHandler(async (req, res) => {
   const body = validate(req.body, [
@@ -83,19 +89,20 @@ const login = asyncHandler(async (req, res) => {
   });
 });
 
-/** GET /api/auth/me - token ile giris yapmis kullanicinin bilgileri */
+/** GET /api/auth/me - the logged in user */
 const me = asyncHandler(async (req, res) => {
   const user = db.users.findById(req.user.id);
   return ok(res, serializeUser(user, { viewer: req.user }));
 });
 
-/** PATCH /api/auth/me - profil guncelleme */
+/** PATCH /api/auth/me - update own profile */
 const updateMe = asyncHandler(async (req, res) => {
   const body = validate(req.body, [
     { field: 'fullName', type: 'string', min: 2, max: 60 },
     { field: 'bio', type: 'string', max: 280 },
-    { field: 'avatar', type: 'url' },
+    { field: 'avatar', type: 'avatar' },
     { field: 'email', type: 'email' },
+    { field: 'language', type: 'string', enum: LANGUAGES },
   ]);
 
   if (body.email) {
@@ -111,11 +118,11 @@ const updateMe = asyncHandler(async (req, res) => {
   return ok(res, serializeUser(updated, { viewer: req.user }));
 });
 
-/** PATCH /api/auth/me/password - sifre degistirme */
+/** PATCH /api/auth/me/password - change password */
 const changePassword = asyncHandler(async (req, res) => {
   const body = validate(req.body, [
     { field: 'currentPassword', type: 'string', required: true, min: 1 },
-    { field: 'newPassword', type: 'string', required: true, min: 6, max: 72 },
+    { field: 'newPassword', type: 'string', required: true, min: 8, max: 72 },
   ]);
 
   const user = db.users.findById(req.user.id);
@@ -127,4 +134,28 @@ const changePassword = asyncHandler(async (req, res) => {
   return ok(res, { message: 'Sifreniz guncellendi.' });
 });
 
-module.exports = { register, login, me, updateMe, changePassword };
+/**
+ * PATCH /api/auth/me/onboarding  { "welcomed": true } or { "page": "movies" }
+ * Remembers that the welcome screen / a page tour was shown, so it never shows again.
+ */
+const updateOnboarding = asyncHandler(async (req, res) => {
+  const body = validate(req.body, [
+    { field: 'welcomed', type: 'boolean' },
+    { field: 'page', type: 'string', enum: ONBOARDING_PAGES },
+  ]);
+
+  const user = db.users.findById(req.user.id);
+  if (!user.onboarding) return ok(res, { onboarding: null });
+
+  const onboarding = {
+    welcomed: user.onboarding.welcomed || body.welcomed === true,
+    pages: body.page && !user.onboarding.pages.includes(body.page)
+      ? [...user.onboarding.pages, body.page]
+      : user.onboarding.pages,
+  };
+
+  await db.users.updateById(user.id, { onboarding });
+  return ok(res, { onboarding });
+});
+
+module.exports = { register, login, me, updateMe, changePassword, updateOnboarding };

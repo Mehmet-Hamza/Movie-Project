@@ -1,5 +1,5 @@
-/* PROFİL SAYFASI
-   Not: .formCard login.css'te de var, karışmasın diye .signOut altında */
+/* Profile page
+   Nested under .signOut because login.css also defines .formCard */
 
 .signOut {
     background-color: var(--bg);
@@ -66,6 +66,84 @@
     object-fit: cover;
 }
 
+/* Avatar upload */
+.avatarUpload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.avatarButton {
+    position: relative;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+}
+
+.avatarOverlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 50%;
+    background-color: rgba(10, 10, 12, 0.6);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.avatarButton:hover .avatarOverlay,
+.avatarButton:focus-visible .avatarOverlay,
+.avatarButton.busy .avatarOverlay {
+    opacity: 1;
+}
+
+/* No hover on touch screens, so keep a small camera badge visible there */
+@media (hover: none) {
+    .avatarOverlay {
+        opacity: 1;
+        inset: auto 4px 4px auto;
+        width: 36px;
+        height: 36px;
+        background-color: var(--accent);
+        color: #1b1d22;
+    }
+
+    .avatarOverlay span {
+        display: none;
+    }
+
+    .avatarOverlay svg {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+.avatarRemove {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.avatarRemove:hover {
+    color: var(--danger);
+}
+
 .bio {
     overflow-wrap: anywhere;
     margin-top: 25px;
@@ -79,7 +157,7 @@
     color: var(--text);
 }
 
-/* İSTATİSTİK KUTULARI */
+/* Stat boxes */
 
 .states {
     width: 100%;
@@ -121,7 +199,7 @@
     overflow-wrap: anywhere;
 }
 
-/* TARİHLER */
+/* Dates */
 
 .accountCreateDate {
     width: 100%;
@@ -149,7 +227,7 @@
     font-weight: 600;
 }
 
-/* SAĞ TARAF - ÖNERİLER */
+/* Right column: recommendations */
 
 .rightSide {
     min-width: 0;
@@ -248,7 +326,7 @@
     content: "★ ";
 }
 
-/* BUTONLAR */
+/* Buttons */
 
 .signoutCard {
     margin-top: 20px;
@@ -258,7 +336,7 @@
     gap: 12px;
 }
 
-/* Bootstrap'in mavi butonunu ezmek için değişkenleri de veriyoruz */
+/* Bootstrap buttons read these variables, setting them is what removes the default blue */
 .signoutCard .SignOutButtonAndDesignButton {
     --bs-btn-bg: var(--accent);
     --bs-btn-border-color: var(--accent);
@@ -287,7 +365,7 @@
     color: var(--bg);
 }
 
-/* Çıkış butonu ikincil görünsün */
+/* Sign out is the secondary action */
 .signoutCard button[type="submit"].SignOutButtonAndDesignButton {
     background-color: transparent;
     border-color: var(--line);
@@ -299,7 +377,7 @@
     color: var(--danger);
 }
 
-/* MODAL (Profili Düzenle) */
+/* Edit profile modal */
 
 .modal-content {
     background-color: var(--surface);
@@ -384,11 +462,15 @@
     font-weight: 600;
 }
 
+.DesignAlert.danger {
+    background-color: var(--danger);
+}
+
 .DesignAlert p {
     margin: 0;
 }
 
-/* TABLET */
+/* Tablet */
 
 @media (max-width: 1100px) {
 
@@ -427,7 +509,7 @@
     }
 }
 
-/* MOBİL */
+/* Mobile */
 
 @media (max-width: 768px) {
 
@@ -491,7 +573,7 @@
     }
 }
 
-/* TELEFON */
+/* Phone */
 
 @media (max-width: 520px) {
     .states {

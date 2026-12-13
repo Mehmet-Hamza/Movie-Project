@@ -1,12 +1,14 @@
-
 "use client"
 
+import { API_URL } from "@/lib/site"
 import "./movies.css"
 import { Search } from 'lucide-react';
 import  Image  from "next/image";
 import LoadingLink from "@/components/LoadingLink.jsx"
 import { useEffect, useState } from "react";
 import {useRouter , useSearchParams} from "next/navigation"
+import { useLanguage } from "@/components/LanguageProvider"
+import { genreName, genreList as joinGenres } from "@/lib/i18n"
 
 
 
@@ -14,6 +16,7 @@ export default function Movies({allData, genreList}){
 
     const router = useRouter();
     const searchParams = useSearchParams();
+    const { lang, t } = useLanguage();
 
 
     const [maxRating, setMaxRating] = useState(searchParams.get("sortRatingMax") || "")
@@ -27,19 +30,18 @@ export default function Movies({allData, genreList}){
     
     const [movieData , setMovieData] = useState(allData)
     const [searchValue , setSearchValue] = useState(searchParams.get("search") || "");
-    // URL'den gelen değer metin ("2") olduğu için sayıya çeviriyoruz
+    // Query params are strings ("2"), the page number needs to be a number
     const [currentPage , setCurrentPage] = useState(Number(searchParams.get("page")) || 1)
     
 
     
-    // Search value
     const search = (e) => {
         
         setSearchValue(e.target.value)
     }
 
 
-// 300 ms Debounce
+// Debounce the search so we don't fire a request on every keystroke
 useEffect(() => {
     const timer = setTimeout(() => {
         const params = new URLSearchParams(searchParams.toString());
@@ -65,7 +67,7 @@ useEffect(() => {
             
 
             try {
-                const res = await fetch(`http://localhost:4000/api/movies?search=${searchValue}`);
+                const res = await fetch(`${API_URL}/movies?search=${encodeURIComponent(searchValue.trim())}&limit=100`);
                 const data = await res.json();
                 setMovieData(data.data ?? []);
             } catch (error) {
@@ -79,7 +81,6 @@ useEffect(() => {
     return () => clearTimeout(timer);
 }, [searchValue]);
    
-    // Button Click
    const searchButton = async () => {
 
      if (!searchValue.trim()){
@@ -88,20 +89,22 @@ useEffect(() => {
         return setMovieData(allData)
     }
         
-    const res = await  fetch(`http://localhost:4000/api/movies?search=${searchValue}`);
+    try {
+        const res = await fetch(`${API_URL}/movies?search=${encodeURIComponent(searchValue.trim())}&limit=100`);
         const data = await res.json();
-        setMovieData(data.data)
+        setMovieData(data.data ?? [])
+    } catch (error) {
+        console.error(error)
+    }
 
    }
    
-   // const uniqType = [...new Set(allData.flatMap(movie => movie?.genreDetails?.map(genre => genre.nameTr) || []))]
 
-   // Type Filter
+   // Genre checkboxes
    const changeGen = (e) => {
         const slug = e.target.value;
         const checked = e.target.checked;
 
-        // const value = e.target.value
 
         const nextSelected = checked
             ? [...selectedGen , slug ]
@@ -132,7 +135,6 @@ useEffect(() => {
 }, [allData]);
 
 
-   // Sort  
    const place = async (e) => {
 
     const value = e.target.value
@@ -152,18 +154,19 @@ useEffect(() => {
         
 
         
-        const res = await fetch(`http://localhost:4000/api/movies?sort=${value}&limit=85`)
-        const data = await res.json()
-        
-        
-            setMovieData(data.data)
+        try {
+            const res = await fetch(`${API_URL}/movies?sort=${encodeURIComponent(value)}&limit=100`)
+            const data = await res.json()
+            setMovieData(data.data ?? [])
+        } catch (error) {
+            console.error(error)
+        }
     
         
    }
 
    
 
-   // Year Sort
    const sortYear = () => {
 
     const sortYearParams = new URLSearchParams(searchParams.toString())
@@ -177,11 +180,10 @@ useEffect(() => {
             
         }
 
-        // Boş bırakılan kutu sınır koymasın: en az boşsa -sonsuz, en fazla boşsa +sonsuz
+        // An empty box means "no limit" on that side
         const min = minYear ? Number(minYear) : -Infinity
         const max = maxYear ? Number(maxYear) : Infinity
 
-        // Filter Year
         let filterYears = allData.filter(item => item.year >= min && item.year <= max)
         setMovieData(filterYears)
 
@@ -192,7 +194,6 @@ useEffect(() => {
    }
    
 
-   // Rating Sort
    const sortRating = () => {
 
     const sortRatingParams = new URLSearchParams(searchParams.toString())
@@ -204,11 +205,10 @@ useEffect(() => {
             router.push(`?${sortRatingParams.toString()}`, {scroll : false})
             return setMovieData(allData)
         }
-        // Boş bırakılan kutu sınır koymasın
+        // Same as years: empty box = no limit
         const min = minRating ? Number(minRating) : -Infinity
         const max = maxRating ? Number(maxRating) : Infinity
 
-        // Filter Rating
         let filterRating = allData.filter(item => item.rating >= min && item.rating <= max)
         setMovieData(filterRating)
 
@@ -218,7 +218,7 @@ useEffect(() => {
    
     }
 
-   // UseEffect Year and Rating
+   // Wait until the user stops typing before filtering
    useEffect(() => {
 
     const yeatTimer = setTimeout(() => {
@@ -240,7 +240,7 @@ useEffect(() => {
 
 
 
-   // Sayfalama: sayfa sayısı film sayısına göre hesaplanır
+   // Client-side pagination, 10 movies per page
    const PAGE_SIZE = 10
    const totalPages = Math.max(1, Math.ceil(movieData.length / PAGE_SIZE))
 
@@ -251,7 +251,7 @@ useEffect(() => {
         setCurrentPage(page)
    }
 
-   // Filtre sonrası film sayısı azalırsa ve olmayan bir sayfadaysak 1. sayfaya dön
+   // Filters can shrink the list; jump back to page 1 if the current page no longer exists
    useEffect(() => {
         if (currentPage > totalPages) {
             setCurrentPage(1)
@@ -264,12 +264,12 @@ useEffect(() => {
     
 
         <div className="filmBar">
-            <h3>Film Listesi</h3>
+            <h1>{t.list.title}</h1>
             
             <div className="searchBar">
                 <div className="input-group mb-3">
-                <input value={searchValue} onChange={search} type="text" className="form-control searchInput" placeholder="Film Ara" aria-label="Recipient’s username" aria-describedby="button-addon2" />
-                <button onClick={searchButton} className="btn btn-outline-secondary" type="button" id="button-addon2"><Search/></button>
+                <input value={searchValue} onChange={search} type="text" className="form-control searchInput" placeholder={t.list.search} aria-label={t.list.search} />
+                <button onClick={searchButton} className="btn btn-outline-secondary" type="button" aria-label={t.list.search}><Search/></button>
             </div>
                 
             </div>
@@ -277,7 +277,7 @@ useEffect(() => {
 
         <div className="movies">
             <div className="filterMenü">
-                <h3 style={{fontSize : '20px', marginTop : '20px', paddingInline : '10px'}}>Filtreleme Ölçütü</h3>
+                <h3 style={{fontSize : '20px', marginTop : '20px', paddingInline : '10px'}}>{t.list.filterBy}</h3>
                 
                 <div className="filterType">
                             <ul>
@@ -285,8 +285,8 @@ useEffect(() => {
                                    
                                     return(
                                     <div key={index} className="typeMovie">
-                                        <input  value={item.slug}  onChange = {changeGen} checked={selectedGen.includes(item.slug)} type="checkbox"/>
-                                        <li className="typeFilterMovie">{item.nameTr}</li>
+                                        <input id={`genre-${item.slug}`} value={item.slug} onChange={changeGen} checked={selectedGen.includes(item.slug)} type="checkbox"/>
+                                        <li className="typeFilterMovie"><label htmlFor={`genre-${item.slug}`}>{genreName(item, lang)}</label></li>
                                     </div>
                                     )
                                 })}
@@ -294,35 +294,35 @@ useEffect(() => {
                             </ul>
                 </div>
 
-                    <select value={sortValue}  onChange={place} className="form-select sortChange" aria-label="Default select example">
-                        <option value="-popularity">Sırala</option>
-                        <option value="-rating">Azalan Puan</option>
-                        <option value="+rating">Artan Puan</option>
-                        <option value="-year">Azalan Yıl</option>
-                        <option value="+year">Artan Yıl</option>
-                        <option value="-popularity"> Azalan Popülerlik</option>
-                        <option value="+popularity"> Artan Popülerlik</option>
-                        <option value="title">Alfabetik</option>
+                    <select value={sortValue}  onChange={place} className="form-select sortChange" aria-label={t.list.sort.default}>
+                        <option value="">{t.list.sort.default}</option>
+                        <option value="-rating">{t.list.sort.ratingDesc}</option>
+                        <option value="+rating">{t.list.sort.ratingAsc}</option>
+                        <option value="-year">{t.list.sort.yearDesc}</option>
+                        <option value="+year">{t.list.sort.yearAsc}</option>
+                        <option value="-popularity">{t.list.sort.popularityDesc}</option>
+                        <option value="+popularity">{t.list.sort.popularityAsc}</option>
+                        <option value="title">{t.list.sort.title}</option>
                     </select>
 
 
                 <div className="yearAndRatingSort">
                     <div className="yearSort">
                         <div className="yearHeader">
-                            <h4>Yıl</h4>
+                            <h4>{t.list.year}</h4>
                         </div>
                             <div className="sortYearİnside">
 
                                 <div className="SortMin">
-                                    <label htmlFor="min">En Az</label>
-                                    <input value={minYear} placeholder = "1972" onChange={(e) => {
+                                    <label htmlFor="yearMin">{t.list.min}</label>
+                                    <input id="yearMin" value={minYear} placeholder = "1972" onChange={(e) => {
                                     setMinYear(e.target.value)}} className="sortInput" type="number" />
 
                                 </div>
                                 
                                 <div className="SortMax">
-                                    <label htmlFor="max">En Fazla</label>
-                                    <input value={maxYear} placeholder="2026" onChange={(e) => {setMaxYear(e.target.value)} } className="sortInput" type="number" />
+                                    <label htmlFor="yearMax">{t.list.max}</label>
+                                    <input id="yearMax" value={maxYear} placeholder="2026" onChange={(e) => {setMaxYear(e.target.value)} } className="sortInput" type="number" />
 
                                 </div>
                                 
@@ -332,20 +332,20 @@ useEffect(() => {
 
                     <div className="ratingSort">
                         <div className="ratingHeader">
-                                <h4>Puan</h4>
+                                <h4>{t.list.rating}</h4>
                         </div>
                             
                             <div className="sortYearİnside">
                                 <div className="SortMin">
-                                    <label htmlFor="min">En Az</label>
-                                    <input value={minRating} placeholder="0" onChange={(e) => {setMinRating(e.target.value)}} className="sortRatingInput" type="number" />
+                                    <label htmlFor="ratingMin">{t.list.min}</label>
+                                    <input id="ratingMin" value={minRating} placeholder="0" onChange={(e) => {setMinRating(e.target.value)}} className="sortRatingInput" type="number" />
 
                                 </div>
 
                                 <div className="SortMax">
                                     
-                                    <label htmlFor="SortMax">En Fazla</label>
-                                    <input value={maxRating} placeholder="10" onChange={(e) => {setMaxRating(e.target.value)} } className="sortRatingInput" type="number" />
+                                    <label htmlFor="ratingMax">{t.list.max}</label>
+                                    <input id="ratingMax" value={maxRating} placeholder="10" onChange={(e) => {setMaxRating(e.target.value)} } className="sortRatingInput" type="number" />
                                 </div>
                                 
                                 
@@ -359,20 +359,19 @@ useEffect(() => {
 
             <div className="moviesList">
 
-                {movieData.length === 0 ? <h2 style={{color : 'white'}}>Film Bulunamadı</h2> : 
+                {movieData.length === 0 ? <h2 style={{color : 'white'}}>{t.list.empty}</h2> : 
                 movieData.slice((currentPage - 1) * 10, currentPage * 10).map((item , index) => {
                    
                    return(
                    <LoadingLink className="link" href = {`/movie/${item.slug}`} key = {index}><div className="poster">
-                    <Image  src={item.posterUrl} alt="poster" width={800} height={175} />
-                    {/*Image Location */}
+                    <Image  src={item.posterUrl} alt={t.common.poster(item.title)} width={800} height={175} />
                     
                    
                         <div className="movieİnfo">
                             <h4  className="MovieTitle">{item.title}</h4>
                             <p className="MovieYear">{item.year}</p>
                             <p className="MoviePuan">{item.rating}</p>
-                            <p className="MovieType">{item?.genreDetails.map(g => g.nameTr).join(" , ")}</p>
+                            <p className="MovieType">{joinGenres(item.genreDetails, lang)}</p>
 
                         </div>    
                     </div></LoadingLink>

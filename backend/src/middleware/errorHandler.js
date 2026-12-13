@@ -3,17 +3,16 @@
 const ApiError = require('../utils/ApiError');
 const config = require('../config');
 
-/** Eslesmeyen tum rotalar icin 404 uretir. */
+/** 404 for anything no route matched. */
 function notFound(req, res, next) {
   next(new ApiError(404, `Endpoint bulunamadi: ${req.method} ${req.originalUrl}`, 'ENDPOINT_NOT_FOUND'));
 }
 
 /**
- * Merkezi hata yakalayici.
- * Uygulamadaki tum hatalar buraya duser ve ayni JSON formatinda donulur.
+ * Every error ends up here and is sent back in the same JSON shape.
  */
 function errorHandler(err, req, res, next) { // eslint-disable-line no-unused-vars
-  // Hatali JSON body gonderilmisse
+  // Malformed JSON body
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({
       success: false,

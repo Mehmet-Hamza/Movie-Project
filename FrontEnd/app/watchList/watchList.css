@@ -1,5 +1,5 @@
-/* İZLEME LİSTESİ
-   Not: sınıflar .watchList altında, film listesi CSS'iyle karışmasın diye */
+/* Watchlist
+   Everything is nested under .watchList so it doesn't clash with movies.css */
 
 .watchList {
     width: 100%;
@@ -18,9 +18,17 @@
     color: var(--text);
 }
 
-.watchList .header h2 {
+.watchList .header h1 {
+    font-size: 1.75rem;
     font-weight: 700;
     letter-spacing: -0.5px;
+    margin: 0;
+}
+
+.watchList .emptyList {
+    color: var(--muted);
+    text-align: center;
+    padding: 60px 20px 0;
     margin: 0;
 }
 
@@ -100,7 +108,7 @@
     content: "★ ";
 }
 
-/* TABLET */
+/* Tablet */
 @media (max-width: 700px) {
     .watchList .body {
         grid-template-columns: repeat(2, minmax(0, 220px));
@@ -109,14 +117,14 @@
     }
 }
 
-/* TELEFON */
+/* Phone */
 @media (max-width: 480px) {
     .watchList .header {
         padding-inline: 20px;
         min-height: 80px;
     }
 
-    .watchList .header h2 {
+    .watchList .header h1 {
         font-size: 22px;
     }
 

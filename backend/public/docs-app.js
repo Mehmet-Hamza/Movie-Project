@@ -1,4 +1,4 @@
-/* Dokümantasyon sayfasının davranışı: menü, kartlar ve "Dene" konsolu. */
+/* Docs page behaviour: sidebar menu, endpoint cards and the "Try it" console. */
 (function () {
   var tokenBox = document.getElementById('tokenBox');
   var nav = document.getElementById('nav');
@@ -16,7 +16,7 @@
     });
   }
 
-  // --- Sağlık göstergesi ---------------------------------------------------
+  // --- Health indicator ----------------------------------------------------
   fetch('/api/health')
     .then(function (r) { return r.json(); })
     .then(function (j) {
@@ -27,12 +27,15 @@
       document.getElementById('healthPill').textContent = 'sunucuya ulaşılamadı';
     });
 
-  // --- Hızlı giriş ---------------------------------------------------------
+  // --- Quick login ---------------------------------------------------------
   function quickLogin(identifier) {
+    // Passwords aren't public anymore, so ask for it
+    var password = window.prompt(identifier + ' şifresi:');
+    if (!password) return;
     fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier: identifier, password: '123456' }),
+      body: JSON.stringify({ identifier: identifier, password: password }),
     })
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -51,7 +54,7 @@
     localStorage.removeItem('movieapi_token');
   };
 
-  // --- Sayfayı kur ---------------------------------------------------------
+  // --- Build the page ------------------------------------------------------
   window.API_GROUPS.forEach(function (group) {
     var navGroup = document.createElement('div');
     navGroup.innerHTML = '<h3>' + esc(group.title) + '</h3>';
@@ -95,7 +98,7 @@
         '</tbody></table></div>';
     }
 
-    // "Dene" için örnek yol: :id geçen uçlarda gerçek bir örnek kullanılır
+    // Example path for "Try it": endpoints with :id get a real id filled in
     var testPath = ep.sample || ep.p + (ep.query || '');
     if (testPath.indexOf(':id') !== -1) testPath = testPath.replace(':idOrSlug', 'inception-2010').replace(':idOrUsername', 'elif').replace(':id', 'mv_043');
 

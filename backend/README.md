@@ -49,7 +49,7 @@ Tüm uçlar; parametreleri, istek gövdeleri, yanıt şemaları ve örnek değer
 Korumalı (🔒) uçları denemek için:
 
 1. `Kimlik Doğrulama → POST /auth/login` ucunu açın, **Try it out** deyin.
-2. Gövdeyi `{ "identifier": "admin", "password": "123456" }` olarak gönderin.
+2. Gövdeyi `{ "identifier": "admin", "password": "<şifreniz>" }` olarak gönderin.
 3. Yanıttaki `data.token` değerini kopyalayın.
 4. Sayfanın sağ üstündeki **Authorize** düğmesine basıp token'ı yapıştırın.
 5. Artık kilitli uçların hepsi Swagger üzerinden çalışır.
@@ -71,7 +71,12 @@ koleksiyonu da oluşturabilirsiniz (Postman: *Import → Link →* `http://local
 
 ## Test hesapları
 
-Tüm hesapların şifresi: **`123456`**
+Şifreler herkese açık değildir. `npm run reset` her hesap için rastgele bir şifre
+üretir ve terminalde **bir kez** gösterir. Kendiniz belirlemek isterseniz:
+
+```bash
+SEED_ADMIN_PASSWORD=... SEED_USER_PASSWORD=... npm run reset
+```
 
 | Kullanıcı adı | Rol | Notlar |
 |---|---|---|
@@ -141,7 +146,7 @@ Hatalar da tek tiptir:
   "error": {
     "code": "VALIDATION_ERROR",
     "message": "Doğrulama hatası",
-    "details": [{ "field": "password", "message": "\"password\" en az 6 karakter olmalıdır." }]
+    "details": [{ "field": "password", "message": "\"password\" en az 8 karakter olmalıdır." }]
   }
 }
 ```
@@ -168,7 +173,7 @@ Hatalar da tek tiptir:
 const { data } = await fetch("http://localhost:4000/api/auth/login", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ identifier: "elif", password: "123456" }),
+  body: JSON.stringify({ identifier: "elif", password: "<şifreniz>" }),
 }).then((r) => r.json());
 
 localStorage.setItem("token", data.token);

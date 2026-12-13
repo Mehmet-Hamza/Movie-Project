@@ -1,0 +1,21 @@
+# Render Blueprint: New > Blueprint picks this file up and creates the API
+# with the right settings, so nothing has to be typed in by hand.
+services:
+  - type: web
+    name: movie-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Render generates a long random secret once and keeps it
+      - key: JWT_SECRET
+        generateValue: true
+      # Asked for when the Blueprint is created: the Vercel site URL,
+      # e.g. https://movie-project.vercel.app (no trailing slash)
+      - key: CORS_ORIGIN
+        sync: false

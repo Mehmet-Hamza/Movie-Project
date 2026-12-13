@@ -1,8 +1,7 @@
 'use strict';
 
 /**
- * OpenAPI şemaları (components.schemas).
- * Swagger arayüzünde her endpoint'in hangi alanları döndüğü buradan okunur.
+ * OpenAPI components.schemas - the response models shown in Swagger UI.
  */
 const schemas = {
   Success: {
@@ -29,7 +28,7 @@ const schemas = {
               type: 'object',
               properties: {
                 field: { type: 'string', example: 'password' },
-                message: { type: 'string', example: 'En az 6 karakter olmalıdır.' },
+                message: { type: 'string', example: 'En az 8 karakter olmalıdır.' },
               },
             },
           },

@@ -3,7 +3,7 @@
     margin : 0;
 }
 
-/* RENK PALETİ - tüm sayfalar buradan kullanır */
+/* Color palette, shared by every page */
 :root {
     --bg: #1b1d22;
     --surface: #24272e;

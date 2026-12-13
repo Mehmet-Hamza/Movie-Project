@@ -6,6 +6,9 @@
 @movie = mv_043
 # Giriş yaptıktan sonra dönen token'ı buraya yapıştırın:
 @token = BURAYA_TOKEN
+# Kendi şifrelerinizi yazın (bu dosyaya gerçek şifre yazıp commit etmeyin)
+@adminPassword = SIFRENIZ
+@userPassword = SIFRENIZ
 
 ### Sağlık kontrolü
 GET {{base}}/health
@@ -19,13 +22,13 @@ GET {{base}}
 POST {{base}}/auth/login
 Content-Type: application/json
 
-{ "identifier": "admin", "password": "123456" }
+{ "identifier": "admin", "password": "{{adminPassword}}" }
 
 ### Giriş (normal kullanıcı)
 POST {{base}}/auth/login
 Content-Type: application/json
 
-{ "identifier": "elif", "password": "123456" }
+{ "identifier": "elif", "password": "{{userPassword}}" }
 
 ### Kayıt
 POST {{base}}/auth/register
@@ -34,7 +37,7 @@ Content-Type: application/json
 {
   "username": "yenikullanici",
   "email": "yeni@ornek.com",
-  "password": "123456",
+  "password": "guclu-bir-sifre",
   "fullName": "Yeni Kullanıcı"
 }
 

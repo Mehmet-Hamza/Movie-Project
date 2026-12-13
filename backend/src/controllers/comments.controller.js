@@ -16,7 +16,7 @@ function getCommentOr404(id) {
   return comment;
 }
 
-/** Yorumlar icin siralama secenekleri */
+/** Sort options for comments */
 const COMMENT_SORTS = {
   newest: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
   oldest: (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
@@ -26,7 +26,7 @@ const COMMENT_SORTS = {
 
 /**
  * GET /api/movies/:id/comments
- * Sadece ana yorumlar donulur; cevaplar her yorumun "replies" alaninda gelir.
+ * Top-level comments only, replies are nested under each comment's "replies".
  */
 const listMovieComments = asyncHandler(async (req, res) => {
   const movie = getMovieOr404(req.params.id);
@@ -45,7 +45,7 @@ const listMovieComments = asyncHandler(async (req, res) => {
 /**
  * POST /api/movies/:id/comments
  * Body: { "content": "...", "rating": 8, "parentId": "cm_..." }
- * rating alani opsiyoneldir; gonderilirse ayni anda filme puan da verilir.
+ * `rating` is optional; when sent, the movie gets rated in the same request.
  */
 const createComment = asyncHandler(async (req, res) => {
   const movie = getMovieOr404(req.params.id);
@@ -79,7 +79,7 @@ const createComment = asyncHandler(async (req, res) => {
     isDeleted: false,
   });
 
-  // Yorumla birlikte puan gonderildiyse kullanicinin puanini da kaydet
+  // Save the rating too if one came with the comment
   if (body.rating && !body.parentId) {
     const existing = db.ratings.findOne({ userId: req.user.id, movieId: movie.id });
     if (existing) await db.ratings.updateById(existing.id, { score: body.rating });
@@ -94,8 +94,8 @@ const createComment = asyncHandler(async (req, res) => {
 
 /**
  * GET /api/comments
- * Tum yorumlar (admin paneli veya "son yorumlar" bolumu icin).
- * ?movieId=... &userId=... ile filtrelenebilir.
+ * All comments (admin panel, "latest comments" widgets, ...).
+ * Filter with ?movieId=... &userId=...
  */
 const listComments = asyncHandler(async (req, res) => {
   let comments = db.comments.find((c) => !c.isDeleted);
@@ -121,7 +121,7 @@ const getComment = asyncHandler(async (req, res) => {
   return ok(res, serializeComment(comment, { user: req.user, withReplies: true, withMovie: true }));
 });
 
-/** PATCH /api/comments/:id - sadece yorum sahibi duzenleyebilir */
+/** PATCH /api/comments/:id - author only */
 const updateComment = asyncHandler(async (req, res) => {
   const comment = getCommentOr404(req.params.id);
   const body = validate(req.body, [
@@ -138,8 +138,7 @@ const updateComment = asyncHandler(async (req, res) => {
 
 /**
  * DELETE /api/comments/:id
- * Yorum sahibi veya admin silebilir. Cevaplari olan yorum "soft delete"
- * yapilir; boylece cevap zinciri bozulmaz.
+ * Author or admin. Comments with replies are soft deleted so the thread stays intact.
  */
 const deleteComment = asyncHandler(async (req, res) => {
   const comment = getCommentOr404(req.params.id);
@@ -157,7 +156,7 @@ const deleteComment = asyncHandler(async (req, res) => {
   return noContent(res);
 });
 
-/** POST /api/comments/:id/like - yorum begenme (tekrar cagirinca geri alir) */
+/** POST /api/comments/:id/like - toggles the like */
 const toggleCommentLike = asyncHandler(async (req, res) => {
   const comment = getCommentOr404(req.params.id);
   const existing = db.commentLikes.findOne({ userId: req.user.id, commentId: comment.id });

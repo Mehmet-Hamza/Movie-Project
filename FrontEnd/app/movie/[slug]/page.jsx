@@ -5,12 +5,11 @@ import ScoreGraphic from "./scoreGraph"
 import LoadingLink from "@/components/LoadingLink.jsx"
 import { cookies } from "next/headers"
 import { notFound, permanentRedirect } from "next/navigation"
+import { API_URL as API, SITE_URL, SITE_NAME } from "@/lib/site"
+import { formatRuntime, genreName, genreList, movieOverview } from "@/lib/i18n"
+import { getTranslations } from "@/lib/i18n-server"
+import JsonLd from "@/components/JsonLd.jsx"
 
-const API = "http://localhost:4000/api"
-
-// Filmi slug ile (ya da eski linkler için id ile) getirir.
-// fetch kullandığımız için Next.js aynı isteği generateMetadata ve sayfa arasında
-// tekrar atmaz (memoization), backend'e tek istek gider.
 async function getMovie(slugOrId) {
     const res = await fetch(`${API}/movies/${encodeURIComponent(slugOrId)}`)
     if (!res.ok) return null
@@ -18,16 +17,16 @@ async function getMovie(slugOrId) {
     return json.data
 }
 
-// SEO: her film için sekme başlığı, açıklama ve paylaşım önizlemesi
+// Per-movie tab title, description and social preview
 export async function generateMetadata({ params }) {
     const { slug } = await params
+    const { lang, t } = await getTranslations()
     const film = await getMovie(slug)
-    if (!film) return { title: "Film bulunamadı" }
+    if (!film) return { title: t.meta.movieNotFound }
 
-    // Google açıklamada yaklaşık 155-160 karakter gösterir
-    const description = film.overview?.length > 155
-        ? film.overview.slice(0, 155).trim() + "…"
-        : film.overview
+    // Google cuts descriptions off at around 155-160 characters
+    const overview = movieOverview(film, lang)
+    const description = overview.length > 155 ? overview.slice(0, 155).trim() + "…" : overview
 
     return {
         title: `${film.title} (${film.year})`,
@@ -40,37 +39,34 @@ export async function generateMetadata({ params }) {
             description,
             url: `/movie/${film.slug}`,
             type: "video.movie",
-            images: film.posterUrl ? [{ url: film.posterUrl, alt: `${film.title} afişi` }] : [],
+            images: film.posterUrl ? [{ url: film.posterUrl, alt: t.common.poster(film.title) }] : [],
         },
     }
 }
 
 
-export default async function movieDetail({params}) {
+export default async function MovieDetail({ params }) {
 
     const { slug } = await params;
+    const { lang, t } = await getTranslations();
 
     const film = await getMovie(slug);
-
-    // Böyle bir film yoksa 404 sayfası
     if (!film) notFound();
 
-    // Eski link (/movie/mv_049) ya da yanlış yazılmış slug ile gelindiyse
-    // doğru adrese kalıcı (308) yönlendir. Böylece her filmin tek bir adresi olur.
+    // Old id links (/movie/mv_049) and mistyped slugs get a permanent (308) redirect,
+    // so every movie has exactly one URL
     if (slug !== film.slug) permanentRedirect(`/movie/${film.slug}`);
 
-    // Backend'in diğer uç noktaları için filmin gerçek id'sini kullanıyoruz
+    // The rest of the API works with ids, not slugs
     const id = film.id;
 
     const store = await cookies()
     const token = store.get("token")?.value ?? null
     const user = store.get("name")?.value ?? null
 
-    const date = new Date(film.runtime);
-
     const ScorGraph = await axios.get(`${API}/movies/${id}/ratings`);
 
-    // Giriş yapan kullanıcıya özel bilgiler (beğendi mi, favoride mi, puanı...)
+    // Same movie again, but with the token: adds isLiked, isFavorite, myRating...
     const resMov = await axios.get(`${API}/movies/${id}`, {
         headers: {
             'Authorization': `Bearer ${token}`
@@ -82,24 +78,59 @@ export default async function movieDetail({params}) {
     let simMovies = SimilarMovies.data.data
 
 
-    // Comments
     const commentData = await fetch(`${API}/movies/${id}/comments?sort=newest&page=1&limit=12`,{
         headers : {'Content-Type' : 'application/json',"Authorization" :  `Bearer ${token}`}
     })
     const dataComment = await commentData.json();
 
+    // Structured data: lets Google show this page as a movie, with star ratings when there are votes
+    const rating = ScorGraph.data.data
+    const movieJsonLd = {
+        "@context": "https://schema.org",
+        "@type": "Movie",
+        name: film.title,
+        url: `${SITE_URL}/movie/${film.slug}`,
+        image: film.posterUrl,
+        description: movieOverview(film, lang),
+        datePublished: film.releaseDate,
+        duration: film.runtime ? `PT${film.runtime}M` : undefined,
+        genre: film.genreDetails?.map((g) => genreName(g, lang)),
+        director: film.director ? { "@type": "Person", name: film.director } : undefined,
+        actor: film.cast?.map((name) => ({ "@type": "Person", name })),
+        aggregateRating: rating?.total > 0 ? {
+            "@type": "AggregateRating",
+            ratingValue: rating.average,
+            ratingCount: rating.total,
+            bestRating: 10,
+            worstRating: 1,
+        } : undefined,
+    }
+
+    // Shows "Movie Project › Movies › Title" in search results instead of the raw URL
+    const breadcrumbJsonLd = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+            { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+            { "@type": "ListItem", position: 2, name: t.movie.breadcrumb, item: `${SITE_URL}/movie` },
+            { "@type": "ListItem", position: 3, name: film.title, item: `${SITE_URL}/movie/${film.slug}` },
+        ],
+    }
+
 
     return(
         <div className="movieDetail">
+            <JsonLd data={movieJsonLd} />
+            <JsonLd data={breadcrumbJsonLd} />
             <div className="cardDetail">
                 <div className="posterDetails">
-                    <Image className="posterImgDetail"  src={film.posterUrl} alt={`${film.title} afişi`} width={350} height={350} />
+                    <Image preload className="posterImgDetail"  src={film.posterUrl} alt={t.common.poster(film.title)} width={350} height={350} />
                     <div className="movieProperty">
                 <ul className="textList">
-                        {/* Yıl */}    <li>Yıl : {film.year}</li>
-                        {/* Yönetmen */}  <li>Yönetmen : {film.director}</li>
-                        {/* Süre */}    <li>Film Süresi : {date.getHours()} Saat</li>
-                        {/* Türler */}  <li>Tür : {film.genreDetails.map((genre) =>  genre.nameTr).join(" , ")}</li>
+                        <li>{t.movie.year}: {film.year}</li>
+                        <li>{t.movie.director}: {film.director}</li>
+                        <li>{t.movie.runtime}: {formatRuntime(film.runtime, lang)}</li>
+                        <li>{t.movie.genre}: {genreList(film.genreDetails, lang)}</li>
                 </ul>
                 
 
@@ -109,19 +140,19 @@ export default async function movieDetail({params}) {
                 </div>
                 
                     <div className="detailText">
-                        {/* Başlık */}    <h1>{film.title}</h1>    
-                        {/* Özet */}    <p>{film.overview}</p>
+                        <h1>{film.title}</h1>
+                        <p>{movieOverview(film, lang)}</p>
                     </div>
                 </div>
 
 
                     <div className="scoreGraph">
                         <div className="scoreHeader">
-                            <h2>Puan Dağılımı</h2>
+                            <h2>{t.movie.scoreDistribution}</h2>
                         </div>
                         <div className="scoreBody">
                             <div className="AverageScore">
-                                <h3>Ortalama Puan : {ScorGraph.data.data.average}</h3>
+                                <h3>{t.movie.average}: {ScorGraph.data.data.average}</h3>
                             </div>
 
                             <ScoreGraphic distribution = {ScorGraph.data.data.distribution} id={id} token = {token} liked = {filmData.isLiked} populated = {filmData.isFavorite} watchList={filmData.isInWatchlist} myRating = {filmData.myRating} dataComment = {dataComment.data} user = {user}/>
@@ -131,7 +162,7 @@ export default async function movieDetail({params}) {
                   <div className="SimilarMovies">
 
                     <div className="similarMoviesTitle">
-                        <h2>Benzer Filmler</h2>
+                        <h2>{t.movie.similar}</h2>
                     </div>
 
                 <div className="similarMoviesList">
@@ -139,18 +170,14 @@ export default async function movieDetail({params}) {
                         return(
                         <LoadingLink key={index} href={`/movie/${item.slug}`}><div className="movieCardSimilar" >
 
-                                <Image style={{borderTopLeftRadius : '18px', borderTopRightRadius : '18px', objectFit : 'fill'}} src={item.posterUrl} width={300} height={180} alt={`${item.title} afişi`}/>
+                                <Image style={{borderTopLeftRadius : '18px', borderTopRightRadius : '18px', objectFit : 'fill'}} src={item.posterUrl} width={300} height={180} alt={t.common.poster(item.title)}/>
 
                                 <div className="similarMoviesText">
                                     <ul className="similarMoviesUL">
                                         <li className="TextMovies"><h3 className="textHead">{item.title}</h3></li>
                                         <li className="TextMovies">{item.year}</li>
                                         <li className="TextMovies">{item.rating}</li>
-                                        <li className="TextMovies">{item?.genreDetails.map(genre => {
-                                            return(
-                                            genre.nameTr
-                                            )
-                                        }).join(" , ")}</li>
+                                        <li className="TextMovies">{genreList(item.genreDetails, lang)}</li>
                                         
                                     </ul>
                                 </div>

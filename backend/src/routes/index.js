@@ -12,7 +12,7 @@ router.use('/users', require('./users.routes'));
 router.use('/me', require('./me.routes'));
 router.use('/stats', require('./stats.routes'));
 
-/** GET /api/health - sunucu ayakta mi? */
+/** GET /api/health */
 router.get('/health', (req, res) => {
   res.json({
     success: true,
@@ -31,7 +31,7 @@ router.get('/health', (req, res) => {
   });
 });
 
-/** GET /api - endpoint listesi (kendini belgeleyen kok endpoint) */
+/** GET /api - lists every endpoint */
 router.get('/', (req, res) => {
   res.json({
     success: true,

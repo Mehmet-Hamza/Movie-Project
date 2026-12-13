@@ -4,26 +4,19 @@ const fs = require('fs');
 const path = require('path');
 
 /**
- * ============================================================
- *  DOSYA TABANLI VERITABANI (JsonDB)
- * ============================================================
- * Her koleksiyon (movies, users, comments...) data/ klasorunde
- * ayri bir .json dosyasidir. Proje kopyalandiginda veritabani da
- * birlikte tasinir; ekstra bir kurulum (MongoDB, Postgres) gerekmez.
+ * File-based database. Each collection (movies, users, comments...) is
+ * one .json file in data/, no MongoDB/Postgres setup needed.
  *
- * Calisma mantigi:
- *  1) Sunucu acilirken dosya bir kez okunur ve bellege alinir (cache).
- *  2) Okuma islemleri bellekten yapilir -> cok hizli.
- *  3) Yazma islemlerinde once .tmp dosyasina yazilip sonra rename edilir
- *     (atomic write). Boylece yazma sirasinda elektrik giderse bile
- *     JSON dosyasi yarim kalmaz / bozulmaz.
- *  4) Es zamanli yazmalar bir kuyrukta sirayla islenir.
+ *  1) Each file is read once on startup and kept in memory.
+ *  2) Reads come from memory.
+ *  3) Writes go to a .tmp file first and are then renamed over the original
+ *     (atomic write), so a crash mid-write can't leave half a JSON file.
+ *  4) Concurrent writes are queued and run one at a time.
  */
 
 /**
- * Once .tmp dosyasina yazar, sonra asil dosyanin uzerine tasir.
- * Windows'ta dosya kisa sureligine kilitlenebildigi icin rename
- * islemi birkac kez tekrar denenir.
+ * Write to .tmp, then rename over the real file.
+ * Windows sometimes holds a short lock on the file, hence the retries.
  */
 function writeAtomic(tmpPath, targetPath, contents, attempt = 0) {
   return fs.promises
@@ -36,7 +29,7 @@ function writeAtomic(tmpPath, targetPath, contents, attempt = 0) {
           writeAtomic(tmpPath, targetPath, contents, attempt + 1)
         );
       }
-      // Son care: dogrudan hedefe yaz (atomik degil ama veri kaybolmaz)
+      // Last resort: write in place (not atomic, but nothing gets lost)
       if (retryable) {
         return fs.promises.writeFile(targetPath, contents, 'utf8').then(() =>
           fs.promises.unlink(tmpPath).catch(() => {})
@@ -48,8 +41,8 @@ function writeAtomic(tmpPath, targetPath, contents, attempt = 0) {
 
 class JsonDB {
   /**
-   * @param {string} filePath - json dosyasinin tam yolu
-   * @param {Array|Object} defaultValue - dosya yoksa olusturulacak icerik
+   * @param {string} filePath - absolute path to the json file
+   * @param {Array|Object} defaultValue - content to create the file with if it's missing
    */
   constructor(filePath, defaultValue = []) {
     this.filePath = filePath;
@@ -57,17 +50,17 @@ class JsonDB {
     this.cache = null;
     this.writeQueue = Promise.resolve();
     this.writeCounter = 0;
-    // Toplu islemlerde (seed gibi) her degisiklikte diske yazmamak icin
+    // Batch mode (seed etc.): skip the disk write on every change
     this.paused = false;
     this.dirty = false;
   }
 
-  /** Toplu islem baslat: save() cagrilari diske yazmaz, sadece isaretlenir. */
+  /** Start a batch: save() only marks the data as dirty. */
   pause() {
     this.paused = true;
   }
 
-  /** Toplu islemi bitir ve bekleyen degisiklikleri tek seferde diske yaz. */
+  /** End the batch and write pending changes once. */
   resume() {
     this.paused = false;
     if (!this.dirty) return Promise.resolve();
@@ -75,7 +68,7 @@ class JsonDB {
     return this.save();
   }
 
-  /** Dosyayi diskten okuyup bellege alir. Yoksa olusturur. */
+  /** Read the file into memory, creating it if needed. */
   load() {
     const dir = path.dirname(this.filePath);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
@@ -95,21 +88,21 @@ class JsonDB {
     return this.cache;
   }
 
-  /** Bellekteki veriyi dondurur (gerekirse diskten yukler). */
+  /** In-memory data (loads it on first access). */
   getAll() {
     if (this.cache === null) this.load();
     return this.cache;
   }
 
-  /** Bellekteki veriyi degistirir ve diske yazar. */
+  /** Replace the data and save. */
   setAll(value) {
     this.cache = value;
     return this.save();
   }
 
   /**
-   * Bellekteki veriyi diske yazar.
-   * Atomic write + kuyruk: ayni anda gelen yazmalar birbirini bozmaz.
+   * Write the in-memory data to disk.
+   * Atomic write + queue, so parallel writes can't corrupt each other.
    */
   save() {
     if (this.paused) {
@@ -123,7 +116,7 @@ class JsonDB {
 
     this.writeQueue = this.writeQueue.then(
       () => writeAtomic(tmpPath, this.filePath, snapshot),
-      // onceki yazma hata verse bile kuyruk kilitlenmesin
+      // keep the queue going even if the previous write failed
       () => writeAtomic(tmpPath, this.filePath, snapshot)
     );
     return this.writeQueue;

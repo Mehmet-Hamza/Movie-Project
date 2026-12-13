@@ -1,4 +1,4 @@
-/* GİRİŞ VE KAYIT SAYFASI */
+/* Login and register */
 
 .login,
 .register {
@@ -10,7 +10,7 @@
     padding: 40px 20px;
 }
 
-/* profile.css'teki .formCard ile karışmasın diye sayfaya özel */
+/* Scoped to this page, profile.css also has a .formCard */
 .login .formCard,
 .register .formCard {
     background-color: var(--surface);
@@ -36,6 +36,56 @@
     display: flex;
     flex-direction: column;
     gap: 18px;
+}
+
+/* Language picker on the sign up form */
+.langPick {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.langPickLabel {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.langPickOptions {
+    display: flex;
+    gap: 8px;
+    transition: opacity 0.2s;
+}
+
+.langPickOptions.busy {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.langPickOption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background-color: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--muted);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+}
+
+.langPickOption:hover {
+    color: var(--text);
+}
+
+.langPickOption.active {
+    border-color: var(--accent);
+    color: var(--text);
 }
 
 .loginInput,
@@ -114,7 +164,7 @@
     color: var(--accent-dark) !important;
 }
 
-/* UYARILAR */
+/* Alerts */
 
 .dangerAlert,
 .succesAlert {
@@ -144,7 +194,7 @@
     margin: 0;
 }
 
-/* MOBİL */
+/* Mobile */
 
 @media (max-width: 480px) {
     .login,

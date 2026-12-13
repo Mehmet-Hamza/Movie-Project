@@ -1,9 +1,8 @@
 'use strict';
 
 /**
- * Uygulama genelinde kullanilan hata sinifi.
  * throw new ApiError(404, 'Film bulunamadi', 'MOVIE_NOT_FOUND')
- * seklinde firlatilir ve errorHandler middleware'i bunu JSON'a cevirir.
+ * errorHandler turns it into a JSON response.
  */
 class ApiError extends Error {
   constructor(status, message, code = 'ERROR', details = null) {

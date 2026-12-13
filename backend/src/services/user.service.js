@@ -4,9 +4,8 @@ const { db } = require('../db');
 const { omit } = require('../utils/helpers');
 
 /**
- * Kullaniciyi API cevabina hazirlar.
- * Sifre alani HER ZAMAN cikarilir. E-posta sadece kisinin kendisine
- * ve admin'e gosterilir.
+ * Shapes a user for the API. The password hash is always stripped,
+ * the email is only shown to the user themselves and to admins.
  */
 function serializeUser(user, { viewer = null, includeStats = true } = {}) {
   if (!user) return null;
@@ -15,7 +14,10 @@ function serializeUser(user, { viewer = null, includeStats = true } = {}) {
   const isAdmin = viewer && viewer.role === 'admin';
 
   const result = omit(user, ['password']);
-  if (!isSelf && !isAdmin) delete result.email;
+  if (!isSelf && !isAdmin) {
+    delete result.email;
+    delete result.onboarding;
+  }
 
   if (includeStats) {
     result.stats = {
@@ -30,7 +32,7 @@ function serializeUser(user, { viewer = null, includeStats = true } = {}) {
   return result;
 }
 
-/** Kullanicinin bir koleksiyondaki (favori/begeni/izleme listesi) filmlerini getirir. */
+/** Movies in one of the user's lists (favorites / likes / watchlist). */
 function getUserMovies(userId, collectionName) {
   const collection = db[collectionName];
   const entries = collection

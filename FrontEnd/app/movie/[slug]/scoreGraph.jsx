@@ -1,316 +1,196 @@
 "use client"
 
+import { API_URL } from "@/lib/site"
 import { BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts'
 import { Heart, Star, Pencil , Trash } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import Swal from 'sweetalert2'
-import { redirect  } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import { ResponsiveContainer } from "recharts";
+import { useLanguage } from '@/components/LanguageProvider';
+import { formatDate } from '@/lib/i18n';
 
-export default function ScoreGraphic({distribution, id, similarMovies, liked , token, populated , watchList, myRating , dataComment, user}) {
+// Deleted accounts come back without an avatar, so fall back to a generated one
+// instead of rendering an <img> with an empty src.
+const avatarOf = (user) =>
+    user?.avatar || `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(user?.username ?? "user")}`
+
+export default function ScoreGraphic({distribution, id, liked , token, populated , watchList, myRating , dataComment, user}) {
 
 
     const Router = useRouter();
+    const { lang, t } = useLanguage();
 
-const [showSpoiler, setShowSpoiler] = useState({});
-const [isLiked , setİsLiked] = useState(liked)
-const [isLikedComment , setİsLikedComment] = useState(() => {
-
-    const inital = {};
-    dataComment.forEach(comment => {
-        inital[comment.id] = comment.isLikedByMe
-    });
-    return inital;
-
-  }) 
+    const [showSpoiler, setShowSpoiler] = useState({});
+    const [isLiked , setİsLiked] = useState(liked)
+    const [isLikedComment , setİsLikedComment] = useState(() => {
+        const inital = {};
+        dataComment.forEach(comment => {
+            inital[comment.id] = comment.isLikedByMe
+        });
+        return inital;
+    })
     const [isFavorites, setİsFavorite] = useState(populated)
     const [isWatched, setİsWatched] = useState(watchList)
     const [rating , setRating] = useState(myRating)
     const [hover, setHover] = useState(0);
     const [writeComment , setCommentWrite] = useState("")
     const [currentMes,setCurrentMes] = useState(dataComment)
-    const [commentResponse, setCommentResponse] = useState("")
-   
-    
- 
+    // One reply box per comment: { [commentId]: text }
+    const [responses, setResponses] = useState({})
+
+
+    // Shared fetch wrapper for every button on this page.
+    // Guests and expired sessions go to /login (redirect() doesn't work in click handlers,
+    // so router.push it is). Returns null on any error so callers can just bail out.
+    const api = async (path, options = {}) => {
+        if (!token) {
+            Router.push("/login")
+            return null
+        }
+        try {
+            const res = await fetch(`${API_URL}${path}`, {
+                ...options,
+                headers : {'Content-Type' : 'application/json' , 'Authorization' : `Bearer ${token}`},
+            })
+            if (res.status === 401) {
+                Router.push("/login")
+                return null
+            }
+            const json = await res.json()
+            if (!res.ok) {
+                // Backend messages are Turkish only, English users get the generic one
+                const detail = json?.error?.details?.[0]?.message || json?.error?.message
+                Swal.fire({ icon: "error", text: (lang === "tr" && detail) || t.common.failed })
+                return null
+            }
+            return json
+        } catch {
+            Swal.fire({ icon: "error", text: t.common.serverDown })
+            return null
+        }
+    }
+
 
     const likeButton = async () => {
-
-        if(!token){
-            redirect("/login")
-        }
-        
-        const likeFetch = await fetch(`http://localhost:4000/api/movies/${id}/like/toggle`,{
-        method : "POST",
-        headers : {'Content-Type' : 'application/json' , 'Authorization' : `Bearer ${token}`},
-        body : JSON.stringify({
-            isLiked : true
-        })
-    });
-
-    const data = await likeFetch.json()
-    
-
-    if(data.data.isLiked){
-        setİsLiked(true)
-    }
-    else {
-        setİsLiked(false)
-    }
-    
-        
-}
-
-const popularButton = async () => {
-
-    if(!token){
-            redirect("/login")
-        }
-
-    const PopFetch = await fetch(`http://localhost:4000/api/movies/${id}/favorite/toggle`,{
-        method : "POST",
-        headers : {'Content-Type' : 'application/json' , 'Authorization' : `Bearer ${token}`},
-        body : JSON.stringify({
-            isFavorite : true
-        })
-
-    })
-
-    const popularData = await PopFetch.json();
-
-    if(popularData.data.isFavorite){
-        setİsFavorite(true)
-    }
-    else {
-        setİsFavorite(false)
+        const data = await api(`/movies/${id}/like/toggle`, { method : "POST" })
+        if (data) setİsLiked(data.data.isLiked)
     }
 
-}
-   
+    const popularButton = async () => {
+        const data = await api(`/movies/${id}/favorite/toggle`, { method : "POST" })
+        if (data) setİsFavorite(data.data.isFavorite)
+    }
 
-    
-
-    // Fetch request to add the movie to the watchlist
     const WatchListAdd = async () => {
-        
-        if(!token){
-            redirect("/login")
-        }
-        
-        const fetchWatchListAdd = await fetch(`http://localhost:4000/api/movies/${id}/watchlist/toggle`,{
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json", "Authorization" : `Bearer ${token}`
-                
-                
-            },
-            body: JSON.stringify({
-                
-                isInWatchlist: true
-
-            })
-        })
-        const result = await fetchWatchListAdd.json();
-        console.log(result);
-
-        if(result.data.isInWatchlist){
-            setİsWatched(true)
-        }
-        else{
-            setİsWatched(false)
-         }
+        const data = await api(`/movies/${id}/watchlist/toggle`, { method : "POST" })
+        if (data) setİsWatched(data.data.isInWatchlist)
     }
 
-        const ratings = async(selectScore) => {
-
-            if(!token){
-            redirect("/login")
-        }
-            
-        
-            const ratingData = await fetch(`http://localhost:4000/api/movies/${id}/rate` , {
-                method : "POST",
-                headers : {'Content-Type' : 'application/json' , 'Authorization' : `Bearer ${token}`},
-                body : JSON.stringify({
-                    score : selectScore
-                    
-                })
-
-            })
-            const ratData = await ratingData.json();
-            console.log(ratData)
-
-            if(!ratingData){
-                console.log("puan kaydedilmedi")
-                return;
-            }
-            
+    const ratings = async (selectScore) => {
+        const data = await api(`/movies/${id}/rate`, {
+            method : "POST",
+            body : JSON.stringify({ score : selectScore })
+        })
+        if (data) {
             setRating(selectScore)
-
-         
+            Router.refresh() // update the rating chart
         }
+    }
 
-        
-        const commentLikeButton = async (commentId) => {
-        
-        if(!token){
-            redirect("/login")
-        }
+    const commentLikeButton = async (commentId) => {
+        const data = await api(`/comments/${commentId}/like`, { method : "POST" })
+        if (data) setİsLikedComment(prev => ({...prev, [commentId] : data.data.isLikedByMe}))
+    }
 
-            const comLike = await fetch(`http://localhost:4000/api/comments/${commentId}/like`,{
-                method : "POST",
-                headers : {'Content-Type' : 'application/json' , 'Authorization' : `Bearer ${token}`},
-                body : JSON.stringify({
-                    isLikedByMe : true
-                })
-            })
+    const writeMessage = async () => {
+        if (!writeComment.trim()) return
 
-            console.log(dataComment[0])
-            console.log(commentId)
-            
-            const dataCom = await comLike.json()
-            console.log(dataCom)
+        const data = await api(`/movies/${id}/comments`, {
+            method : "POST",
+            body : JSON.stringify({ content : writeComment.trim() })
+        })
+        if (!data) return
 
-      
-            setİsLikedComment(prev => ({...prev, [commentId] : dataCom.data.isLikedByMe}))
-        }
+        setCommentWrite("")
+        Router.refresh()
+    }
 
+    const commentDelete = async (commentId) => {
+        const { isConfirmed } = await Swal.fire({
+            text: t.movie.deleteConfirm,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: t.movie.delete,
+            cancelButtonText: t.movie.deleteKeep,
+        })
+        if (!isConfirmed) return
 
+        const data = await api(`/comments/${commentId}`, { method : "DELETE" })
+        if (!data) return
 
-       
-        const writeMessage = async () => {
-        
-            if(!token){
-            redirect("/login")
-        }
-         
-         
-            const write = await fetch(`http://localhost:4000/api/movies/${id}/comments`,{
-                    method : "POST",
-                    headers : {'Content-Type' : 'application/json' , 'Authorization' : `Bearer ${token}`},
-                    body : JSON.stringify({
-                    content : writeComment
-                   
-                })
+        setCurrentMes(prev => prev.filter(comment => comment.id !== commentId))
+        Router.refresh()
+    }
 
-            })
+    const patch = async (content, patchID) => {
+        if (!token) return Router.push("/login")
 
-            const writeData = await write.json()
-            console.log([writeData])
+        const { value: newText } = await Swal.fire({
+            text : t.movie.editComment,
+            input : "text",
+            inputValue : content,
+            showCancelButton: true,
+            confirmButtonText: t.common.save,
+            cancelButtonText: t.common.cancel
+        });
 
-            
-            setCurrentMes(prev => [...prev , writeData.data])
+        if (!newText?.trim()) return
 
-            Router.refresh()
-            
-            
- 
-        }   
-
-
-        const commentDelete = async(commentId) => {
-        
-            if(!token){
-            redirect("/login")
-        }
-        
-            const deleteFetch = await fetch(`http://localhost:4000/api/comments/${commentId}`,{
-                method : "DELETE",
-                headers : {'Content-Type' : 'application/json' , 'Authorization' : `Bearer ${token}`}
-            })
-
-            
-            setCurrentMes(prev => prev.filter(comment => comment.id !== commentId))
-            Router.refresh()
-        }
-
-        const patch = async (content, patchID) => {
-        
-            if(!token){
-            redirect("/login")
-        }
-            
-
-            const { value: newText } = await Swal.fire({
-                text : "Yorum Düzenleme",
-                input : "text",
-                inputValue : content,
-                showCancelButton: true,
-                confirmButtonText: 'Kaydet',
-                cancelButtonText: 'İptal'
-            });
-
-            if(newText){
-            const patched = await fetch(`http://localhost:4000/api/comments/${patchID}`, {
+        const data = await api(`/comments/${patchID}`, {
             method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({ content: newText })
-             });
-            
-             const  patchData = await patched.json()
-             if (patched.ok) {
-                setCurrentMes(prev =>
-                    prev.map(comment =>
-                        comment.id === patchID
-                            ? { ...comment, content: patchData.data.content }
-                : comment
-                )
-             );
-            }
-              
-            }
-        }
+            body: JSON.stringify({ content: newText.trim() })
+        })
+        if (!data) return
 
-        const commentResponsed = async (content) => {
+        setCurrentMes(prev =>
+            prev.map(comment =>
+                comment.id === patchID ? { ...comment, content: data.data.content } : comment
+            )
+        );
+    }
 
-        if(!token){
-            redirect("/login")
-        }
+    const commentResponsed = async (parentId) => {
+        const text = responses[parentId]?.trim()
+        if (!text) return
 
-            
-            const resData = await fetch(`http://localhost:4000/api/movies/${id}/comments`,{
-                method : "POST",
-                headers : {'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`},
-                body : JSON.stringify({
-                    content : commentResponse,
-                    parentId : content  
-                })
-            })
-            const responseData = await resData.json()
-            console.log(responseData)
-            console.log(currentMes);
-            Router.refresh()
-           
-        }
+        const data = await api(`/movies/${id}/comments`, {
+            method : "POST",
+            body : JSON.stringify({ content : text, parentId })
+        })
+        if (!data) return
 
-        const responseDelete = async (commentId) => {
+        setResponses(prev => ({ ...prev, [parentId]: "" }))
+        Router.refresh()
+    }
 
-            const deleteRes = fetch(`http://localhost:4000/api/comments/${commentId}`,{
-                method : "DELETE",
-                headers : {'Content-Type' : 'application/json' , 'Authorization' : `Bearer ${token}`}
+    const responseDelete = async (commentId) => {
+        const data = await api(`/comments/${commentId}`, { method : "DELETE" })
+        if (data) Router.refresh()
+    }
 
-            })
+    useEffect(() => {
+        setCurrentMes(dataComment)
+    },[dataComment])
 
-            Router.refresh()
-            
-        }
-            
-        useEffect(() => {
-            setCurrentMes(dataComment)
-        },[dataComment])
-      
 
             return(
             <>
                <div className="distributionGraph">
                     <ResponsiveContainer width="100%" height={300}>
                         <BarChart data={distribution}>
-                            <Bar dataKey="count" fill="#e0a458" name="Oy Sayısı" radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="count" fill="#e0a458" name={t.movie.votes} radius={[4, 4, 0, 0]} />
                             <XAxis dataKey="score" stroke="#8b909a" />
                             <YAxis stroke="#8b909a" />
                             <Tooltip cursor={{ fill: "rgba(255,255,255,0.05)" }} contentStyle={{ backgroundColor: "#24272e", border: "1px solid #33373f", borderRadius: 8 }} labelStyle={{ color: "#f1f1f1" }} itemStyle={{ color: "#e0a458" }} />
@@ -321,20 +201,20 @@ const popularButton = async () => {
             <div className="likeAndPopuler">
 
                 <div className="likeButton">
-                    <button className="likeButtonAndPopular buttons like" onClick={likeButton}><Heart fill={isLiked ? 'red' : 'none'} color={isLiked ? "red" : "currentColor"}/></button>
+                    <button className="likeButtonAndPopular buttons like" onClick={likeButton} aria-label={t.movie.like} aria-pressed={isLiked}><Heart fill={isLiked ? 'red' : 'none'} color={isLiked ? "red" : "currentColor"}/></button>
                   
-                    <button className="likeButtonAndPopular buttons popular" onClick={popularButton}><Star fill={isFavorites ? 'purple' : 'none'} color={isFavorites ? 'purple' : 'currentColor'}/></button>
+                    <button className="likeButtonAndPopular buttons popular" onClick={popularButton} aria-label={t.movie.favorite} aria-pressed={isFavorites}><Star fill={isFavorites ? 'purple' : 'none'} color={isFavorites ? 'purple' : 'currentColor'}/></button>
                 </div>
                
 
                 <div className="watchListAdd">
-                    <button className="watchListButton" onClick={WatchListAdd}>{isWatched ? "İzleme Listesinden Çıkar" : "İzleme Listesine Ekle"}</button>
+                    <button className="watchListButton" onClick={WatchListAdd}>{isWatched ? t.movie.removeFromWatchlist : t.movie.addToWatchlist}</button>
                 </div>
             </div>
 
                 <div>
                     <div className='RatingHeader'>
-                        <h2>Filme 10 Üzerinden Puan Ver</h2>
+                        <h2>{t.movie.rateTitle}</h2>
                     </div>
 
                     <div className='ratingStar'>
@@ -347,6 +227,7 @@ const popularButton = async () => {
                                     style={{ background: "none", border: "none", cursor: "pointer", padding: "2px" }}
                                     
                                     onClick={() => ratings(item)}
+                                    aria-label={t.movie.rateStar(item)}
                                     onMouseEnter={() => setHover(item)} 
                                     onMouseLeave={() => setHover(0)}
                                 >
@@ -364,7 +245,7 @@ const popularButton = async () => {
 
                     <div className="comments">
                         <div className="commentHeader">
-                            <h2>Yorumlar</h2>
+                            <h2>{t.movie.comments}</h2>
                         </div>
 
                     <div className="commentCard">
@@ -372,35 +253,33 @@ const popularButton = async () => {
                         <div className='Card'>
                             {currentMes.map((item, index) => {
 
-                               console.log(item)
                                 return(
                                     
                                     <div key={index} className='users'>
                                         <div className='user'>
-                                            <Image style = {{border : '1px solid black', borderRadius : '50px', backgroundColor : '#F9F9F9'}}src={item.user.avatar} width={60} height={60} alt='userPhoto' /><h3>{item?.user.fullName}</h3>
+                                            <Image style = {{border : '1px solid black', borderRadius : '50px', backgroundColor : '#F9F9F9'}}src={avatarOf(item.user)} width={60} height={60} alt={t.movie.avatar(item.user.fullName)} /><h3>{item?.user.fullName}</h3>
                                         </div>
                                     
                                     
                                         <div className='commentContext'>
                                             {item.spoiler && !showSpoiler[item.id] ? (
                                                 <div>
-                                                    <h3>Spoiler İçerir</h3>
-                                                    <button className='spoilerBtn' onClick={() => setShowSpoiler(prev => ({...prev,[item.id]: true}))}>Yine de göster</button>    
+                                                    <h3>{t.movie.spoiler}</h3>
+                                                    <button className='spoilerBtn' onClick={() => setShowSpoiler(prev => ({...prev,[item.id]: true}))}>{t.movie.showAnyway}</button>    
                                                 </div>) : <p>{item?.content}</p>}
 
                                             <div className='otherCommentRes'>
                                                 {item?.replies.map((element,index) => {
-                                                    console.log(element)
                                                         return(
                                                         <div key={index}>
                                                             
-                                                            <Image src={element.user.avatar} width={50} height={50} alt='avatarPhoto' /> <h5>{element.user.fullName}</h5>
+                                                            <Image src={avatarOf(element.user)} width={50} height={50} alt={t.movie.avatar(element.user.fullName)} /> <h5>{element.user.fullName}</h5>
                                                             {<p>{element.content}</p>}
-                                                            {<p style={{opacity : '0.5', fontWeight : '600', fontSize : '10px'}}>{new Date(element.createdAt).toLocaleDateString('tr')}</p>}
+                                                            {<p style={{opacity : '0.5', fontWeight : '600', fontSize : '10px'}}>{formatDate(element.createdAt, lang)}</p>}
                                                             
                                                            
                                                             {user === element.user.username && (
-                                                                <button onClick={() => {responseDelete(element.id)} }>SİL</button>
+                                                                <button onClick={() => {responseDelete(element.id)} }>{t.movie.delete}</button>
                                                             )}
                                                             
                                                         </div>
@@ -419,32 +298,32 @@ const popularButton = async () => {
                                         <div className='commentRes'>
                                         
                                             <div className='response'>
-                                                <textarea className='responseInput' placeholder = {"Cevapla"}onChange={(e) => {const comm = e.target.value ; setCommentResponse(comm)}} name="commentRes" id="comment"></textarea>
+                                                <textarea className='responseInput' placeholder={t.movie.reply} value={responses[item.id] || ""} onChange={(e) => setResponses(prev => ({ ...prev, [item.id]: e.target.value }))} name="commentRes" maxLength={1000}></textarea>
                                                 
                                             </div>
 
                                             <div className='responseButtonCard'>
-                                                <button className='responseButton' onClick={() => {commentResponsed(item.id)}}>Gönder</button>
+                                                <button className='responseButton' onClick={() => {commentResponsed(item.id)}}>{t.movie.send}</button>
                                             </div>
                                         </div>
                                       
 
                                         {user === item.user.username && (<div className='MyComment'>
-                                            <button onClick={() => {patch(item.content, item.id)}}> <Pencil /></button>
-                                            <button onClick={() => {commentDelete(item.id)}}> <Trash /></button>
+                                            <button aria-label={t.movie.edit} onClick={() => {patch(item.content, item.id)}}> <Pencil /></button>
+                                            <button aria-label={t.movie.delete} onClick={() => {commentDelete(item.id)}}> <Trash /></button>
                                         </div>)}
 
                                         <div className='commentDate'>
                                             
-                                            <p>{new Date(item.createdAt).toLocaleDateString('tr')}</p>
+                                            <p>{formatDate(item.createdAt, lang)}</p>
                                         </div>
                                     </div>
                                     
                                 )
                             })}
                             <div className='commentWriteCard'>
-                                <input onChange={(e) => {setCommentWrite(e.target.value)}} type="text" placeholder='Bir Yorum Yaz !' className='ComInput'/>
-                                <button className='comButton' onClick={writeMessage}>Gönder</button>
+                                <input value={writeComment} onChange={(e) => {setCommentWrite(e.target.value)}} onKeyDown={(e) => { if (e.key === "Enter") writeMessage() }} type="text" placeholder={t.movie.writeComment} className='ComInput' maxLength={1000}/>
+                                <button className='comButton' onClick={writeMessage}>{t.movie.send}</button>
                             </div>
                         </div>
                     </div>

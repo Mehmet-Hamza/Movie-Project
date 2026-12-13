@@ -1,11 +1,9 @@
 'use strict';
 
 /**
- * Tum endpoint'ler ayni cevap formatini kullanir.
- * Basarili:  { success: true, data: ..., meta?: ... }
- * Hatali:    { success: false, error: { code, message, details } }
- *
- * Frontend tarafinda tek bir "apiClient" yazmayi cok kolaylastirir.
+ * Every endpoint answers in the same shape:
+ *   ok:    { success: true, data: ..., meta?: ... }
+ *   error: { success: false, error: { code, message, details } }
  */
 function ok(res, data, meta) {
   const body = { success: true, data };

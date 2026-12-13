@@ -7,8 +7,7 @@ const { db } = require('./src/db');
 async function bootstrap() {
   const app = createApp();
 
-  // Veritabanı boşsa (örneğin data/ klasörü silinmişse) dummy verileri üret.
-  // Sunucu, veri hazır olmadan istek almasın diye burada bekliyoruz.
+  // Empty database (e.g. data/ was deleted): seed it before accepting requests
   if (db.movies.raw().length === 0) {
     console.log('\nVeritabanı boş görünüyor, dummy veriler oluşturuluyor...');
     await require('./scripts/seed')();
@@ -26,11 +25,11 @@ async function bootstrap() {
     console.log(`  Sağlık     : ${url}/api/health`);
     console.log(`  Ortam      : ${config.env}`);
     console.log('  ─────────────────────────────────────────────');
-    console.log(`  ${db.movies.raw().length} film · ${db.users.raw().length} kullanıcı · örnek giriş: admin / 123456`);
+    console.log(`  ${db.movies.raw().length} film · ${db.users.raw().length} kullanıcı`);
     console.log('');
   });
 
-  // Ctrl+C ile düzgün kapanış
+  // Graceful shutdown on Ctrl+C / platform stop
   const shutdown = (signal) => {
     console.log(`\n${signal} alındı, sunucu kapatılıyor...`);
     server.close(() => process.exit(0));

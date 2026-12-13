@@ -17,8 +17,7 @@ function getGenreOr404(idOrSlug) {
 
 /**
  * GET /api/genres
- * Her turun kac filmi oldugu ve ortalama puani ile birlikte doner.
- * Frontend'de tur filtresi / kategori kartlari icin hazir veri.
+ * Every genre with its movie count and average rating.
  */
 const listGenres = asyncHandler(async (req, res) => {
   const movies = db.movies.raw();
@@ -34,7 +33,7 @@ const listGenres = asyncHandler(async (req, res) => {
       ...genre,
       movieCount: genreMovies.length,
       averageRating,
-      // Kategori kartinda arka plan olarak kullanilabilecek poster
+      // Poster used as the genre card cover
       coverUrl: genreMovies.sort((a, b) => b.popularity - a.popularity)[0]?.posterUrl || null,
     };
   });
@@ -56,7 +55,7 @@ const getGenre = asyncHandler(async (req, res) => {
 
 /**
  * GET /api/genres/:idOrSlug/movies
- * Tur sayfasi. Siralama ve sayfalama film listesiyle aynidir.
+ * Same sorting and paging as the main movie list.
  */
 const getGenreMovies = asyncHandler(async (req, res) => {
   const genre = getGenreOr404(req.params.id);
@@ -110,7 +109,7 @@ const updateGenre = asyncHandler(async (req, res) => {
   return ok(res, updated);
 });
 
-/** DELETE /api/genres/:id (admin) - kullanimda olan tur silinemez */
+/** DELETE /api/genres/:id (admin) - fails if any movie still uses it */
 const deleteGenre = asyncHandler(async (req, res) => {
   const genre = getGenreOr404(req.params.id);
   const inUse = db.movies.raw().filter((movie) => movie.genres.includes(genre.slug)).length;

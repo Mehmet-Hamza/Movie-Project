@@ -9,8 +9,7 @@ const { serializeComment } = require('../services/comment.service');
 
 /**
  * GET /api/stats/overview
- * Anasayfa / admin paneli icin ozet rakamlar.
- * Ogrenci bu veriyle kart ve grafik tasarlayabilir.
+ * Totals for the home page and admin dashboard.
  */
 const overview = asyncHandler(async (req, res) => {
   const movies = db.movies.raw();
@@ -55,7 +54,7 @@ const overview = asyncHandler(async (req, res) => {
   });
 });
 
-/** GET /api/stats/genres - tur bazli dagilim (pasta / bar grafigi icin) */
+/** GET /api/stats/genres - per-genre numbers for charts */
 const genreStats = asyncHandler(async (req, res) => {
   const movies = db.movies.raw();
 
@@ -77,7 +76,7 @@ const genreStats = asyncHandler(async (req, res) => {
   return ok(res, stats.sort((a, b) => b.movieCount - a.movieCount));
 });
 
-/** GET /api/stats/activity - son etkinlikler akisi (aktivite feed'i) */
+/** GET /api/stats/activity - recent activity feed */
 const activity = asyncHandler(async (req, res) => {
   const limit = Math.min(Number(req.query.limit) || 20, 100);
 

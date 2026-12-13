@@ -1,5 +1,5 @@
 
-/* GENEL */
+/* Base */
 * {
     box-sizing: border-box;
 }
@@ -20,7 +20,7 @@ body {
     overflow-x: hidden;
 }
 
-/* HEADER */
+/* Header */
 .filmBar {
     background-color: var(--surface);
     border-bottom: 1px solid var(--line);
@@ -33,7 +33,8 @@ body {
     flex-wrap: wrap;
 }
 
-.filmBar h3 {
+.filmBar h1 {
+    font-size: 1.75rem;
     color: var(--text);
     margin: 0;
     font-weight: 700;
@@ -85,7 +86,7 @@ body {
     color: var(--bg);
 }
 
-/* ANA ALAN */
+/* Main area */
 .movies {
     width: 100%;
     display: flex;
@@ -93,7 +94,7 @@ body {
     min-width: 0;
 }
 
-/* FİLTRE MENÜSÜ */
+/* Filter sidebar */
 .filterMenü {
     background-color: var(--surface);
     border-right: 1px solid var(--line);
@@ -120,10 +121,9 @@ body {
     font-weight: 700;
 }
 
-/* TÜR FİLTRESİ */
-/* Her satır tam 32px (20px yazı + 12px boşluk).
-   Yükseklik 9 satıra göre ayarlandı: 9 * 32 - 12 = 276px.
-   Böylece hiçbir tür yarım görünmez, kaydırınca da satır satır durur. */
+/* Genre filter */
+/* Each row is 32px (20px text + 12px gap), height fits 9 rows: 9 * 32 - 12 = 276px.
+   Keeps the last genre from being cut in half, and scroll-snap stops on whole rows. */
 .filterType {
     background-color: transparent;
     width: 100%;
@@ -169,7 +169,7 @@ body {
     color: var(--text);
 }
 
-/* SIRALAMA */
+/* Sorting */
 .filterMenü .sortChange {
     width: 100%;
     min-width: 0;
@@ -242,7 +242,7 @@ body {
     border-color: var(--accent);
 }
 
-/* FİLM LİSTESİ */
+/* Movie grid */
 .moviesList {
     background-color: var(--bg);
     flex: 1;
@@ -257,7 +257,7 @@ body {
     align-content: start;
 }
 
-/* FİLM KARTI */
+/* Movie card */
 .link {
     text-decoration: none;
     color: var(--text);
@@ -294,7 +294,7 @@ body {
     transform: translateY(-4px);
 }
 
-/* FİLM BİLGİLERİ */
+/* Movie info */
 .movieİnfo {
     padding: 15px 20px;
     display: flex;
@@ -350,7 +350,7 @@ body {
     overflow: hidden;
 }
 
-/* SAYFALAMA */
+/* Pagination */
 .pagination {
     display: flex;
     justify-content: center;
@@ -403,7 +403,7 @@ body {
     color: var(--bg);
 }
 
-/* TABLET */
+/* Tablet */
 @media (max-width: 1100px) {
     .filterMenü {
         width: 230px;
@@ -418,7 +418,7 @@ body {
     }
 }
 
-/* KÜÇÜK TABLET */
+/* Small tablet */
 @media (max-width: 850px) {
     .filterMenü {
         width: 210px;
@@ -433,7 +433,7 @@ body {
     }
 }
 
-/* MOBİL VE TABLET */
+/* Mobile and tablet */
 @media (max-width: 700px) {
     .filmBar {
         padding: 20px;
@@ -463,7 +463,7 @@ body {
         gap: 25px;
     }
 
-    /* Mobilde türler 2-3 sütun, 6 satır görünür: 6 * 32 - 12 = 180px */
+    /* 2-3 columns on mobile, 6 rows visible: 6 * 32 - 12 = 180px */
     .filterType {
         max-height: 180px;
     }
@@ -499,14 +499,14 @@ body {
     }
 }
 
-/* TELEFON */
+/* Phone */
 @media (max-width: 480px) {
     .filmBar {
         padding: 15px;
         gap: 15px;
     }
 
-    .filmBar h3 {
+    .filmBar h1 {
         font-size: 20px;
     }
 
@@ -578,9 +578,9 @@ body {
     }
 }
 
-/* ÇOK DAR TELEFONLAR */
+/* Very narrow phones */
 @media (max-width: 320px) {
-    .filmBar h3 {
+    .filmBar h1 {
         font-size: 18px;
     }
 

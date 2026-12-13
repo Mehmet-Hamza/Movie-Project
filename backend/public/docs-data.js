@@ -1,4 +1,4 @@
-/* Dokümantasyon sayfasının beslendiği endpoint listesi. */
+/* Endpoint list rendered on the docs page. */
 window.API_GROUPS = [
   {
     id: 'auth',
@@ -6,15 +6,15 @@ window.API_GROUPS = [
     desc: 'Kayıt, giriş ve profil işlemleri. Giriş sonrası dönen JWT token, korumalı isteklerde "Authorization: Bearer <token>" başlığıyla gönderilir.',
     endpoints: [
       { m: 'POST', p: '/api/auth/register', s: 'Yeni kullanıcı oluşturur ve token döner',
-        body: { username: 'yenikullanici', email: 'yeni@ornek.com', password: '123456', fullName: 'Yeni Kullanıcı' },
+        body: { username: 'yenikullanici', email: 'yeni@ornek.com', password: 'guclu-bir-sifre', fullName: 'Yeni Kullanıcı' },
         params: [
           ['username', 'string', 'Zorunlu. 3-24 karakter, benzersiz.'],
           ['email', 'string', 'Zorunlu. Geçerli e-posta, benzersiz.'],
-          ['password', 'string', 'Zorunlu. En az 6 karakter.'],
+          ['password', 'string', 'Zorunlu. En az 8 karakter.'],
           ['fullName', 'string', 'Opsiyonel. Görünen ad.'],
         ] },
       { m: 'POST', p: '/api/auth/login', s: 'Giriş yapar, JWT token döner',
-        body: { identifier: 'admin', password: '123456' },
+        body: { identifier: 'admin', password: 'SIFRENIZ' },
         params: [
           ['identifier', 'string', 'Kullanıcı adı veya e-posta.'],
           ['password', 'string', 'Zorunlu.'],
@@ -23,7 +23,7 @@ window.API_GROUPS = [
       { m: 'PATCH', p: '/api/auth/me', s: 'Profil bilgilerini günceller', auth: true,
         body: { fullName: 'Yeni Ad', bio: 'Kısa tanıtım', avatar: 'https://ornek.com/foto.png' } },
       { m: 'PATCH', p: '/api/auth/me/password', s: 'Şifre değiştirir', auth: true,
-        body: { currentPassword: '123456', newPassword: 'yenisifre' } },
+        body: { currentPassword: 'eski-sifre', newPassword: 'yeni-guclu-sifre' } },
     ],
   },
   {
@@ -138,7 +138,7 @@ window.API_GROUPS.push(
       { m: 'GET', p: '/api/users/:id/ratings', s: 'Verdiği puanlar', sample: '/api/users/elif/ratings?limit=5' },
       { m: 'GET', p: '/api/users/:id/comments', s: 'Yorumları', sample: '/api/users/elif/comments?limit=5' },
       { m: 'GET', p: '/api/users/:id/recommendations', s: 'Zevkine göre film önerileri', sample: '/api/users/elif/recommendations?limit=6' },
-      { m: 'POST', p: '/api/users', s: 'Kullanıcı ekler', auth: 'admin', body: { username: 'yeni', email: 'yeni@ornek.com', password: '123456', role: 'user' } },
+      { m: 'POST', p: '/api/users', s: 'Kullanıcı ekler', auth: 'admin', body: { username: 'yeni', email: 'yeni@ornek.com', password: 'guclu-bir-sifre', role: 'user' } },
       { m: 'PATCH', p: '/api/users/:id', s: 'Kullanıcı günceller (sahibi veya admin)', auth: true, body: { bio: 'Yeni biyografi' } },
       { m: 'DELETE', p: '/api/users/:id', s: 'Kullanıcıyı ve tüm verilerini siler', auth: 'admin' },
     ],

@@ -1,9 +1,9 @@
 'use strict';
 
 /**
- * Wikipedia veri setinde bulunmayan alanlar burada elle tanımlandı:
- * yönetmen, süre (dakika) ve Türkçe kısa açıklama.
- * Anahtar = filmin orijinal adı.
+ * Fields missing from the Wikipedia dataset, filled in by hand:
+ * director, runtime (minutes) and a short Turkish overview.
+ * Keyed by the movie's original title.
  */
 module.exports = {
   "The Godfather": { director: "Francis Ford Coppola", runtime: 175, overviewTr: "Mafya babası Vito Corleone imparatorluğunu devrederken, ailenin en uzak duran oğlu Michael istemeden bu düzenin merkezine çekilir." },

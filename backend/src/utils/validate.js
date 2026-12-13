@@ -2,13 +2,15 @@
 
 const ApiError = require('./ApiError');
 
+// ~200 KB image once base64 encoded. The frontend resizes photos well below this.
+const MAX_AVATAR_LENGTH = 280000;
+
 /**
- * Kucuk ve bagimliliksiz bir dogrulama yardimcisi.
- * Kural formati:
+ * Tiny validator. Rule format:
  *   { field: 'title', type: 'string', required: true, min: 1, max: 200 }
  *
- * Hatalar tek seferde toplanip 422 ile birlikte donulur; boylece
- * frontend tum form hatalarini ayni anda gosterebilir.
+ * All errors are collected and returned together with a 422,
+ * so a form can show every problem at once.
  */
 const validators = {
   string: (value) => typeof value === 'string',
@@ -19,6 +21,12 @@ const validators = {
   object: (value) => value !== null && typeof value === 'object' && !Array.isArray(value),
   email: (value) => typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
   url: (value) => typeof value === 'string' && /^https?:\/\/.+/i.test(value),
+  // A normal image URL, or an uploaded photo as a base64 data URL.
+  // SVG is not allowed as a data URL since it can carry scripts.
+  avatar: (value) =>
+    typeof value === 'string' &&
+    (/^https:\/\/.+/i.test(value) ||
+      (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value) && value.length <= MAX_AVATAR_LENGTH)),
 };
 
 function validate(payload, rules) {
@@ -38,7 +46,7 @@ function validate(payload, rules) {
       continue;
     }
 
-    // Query string'den gelen sayilari otomatik cevir
+    // Query string values arrive as strings, convert numbers
     if ((type === 'number' || type === 'integer') && typeof value === 'string' && value.trim() !== '') {
       const parsed = Number(value);
       if (!Number.isNaN(parsed)) value = parsed;

@@ -1,162 +1,144 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import styles from "../login/login.css"
+import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
+import { API_URL } from "@/lib/site"
+import { useLanguage } from "@/components/LanguageProvider"
+import { FLAGS } from "@/components/Flags"
+import { LANGUAGES, LOCALES, setLocaleCookie } from "@/lib/i18n"
+import "../login/login.css"
 
-export default function register(){
+const ALLOWED_EMAIL_DOMAINS = ["gmail.com", "hotmail.com", "icloud.com"]
 
-const Router = useRouter()
-const [name, setName] = useState("");
-const [mail, setMail] = useState("");
-const [password, setPassword] = useState("")
-const [fullName , setFullName] = useState("")
-const [alertDanger , setAlert] = useState({
-    isTrue  : false,
-    message : ""
-})
-const [succesLoginAlert , setSuccesLoginAlert] = useState({
-    isTrue : false,
-    message : ""
-})
+export default function Register() {
+    const router = useRouter()
+    const { lang, t } = useLanguage()
 
+    const [name, setName] = useState("")
+    const [mail, setMail] = useState("")
+    const [password, setPassword] = useState("")
+    const [fullName, setFullName] = useState("")
+    const [errorMessage, setErrorMessage] = useState("")
+    const [successMessage, setSuccessMessage] = useState("")
+    const [isSwitching, startTransition] = useTransition()
 
-const InputRefNAME = useRef();
-const InputRefPASSWORD = useRef();
-const InputRefEMAİL = useRef();
-const InputRefFULLNAME = useRef();
-
-const registerButton =  async (e) => {
-    e.preventDefault() 
-
-    console.log(mail.split("@")[1]);
-
-    if(!name || !mail || !password || !fullName){
-        setAlert({isTrue : true , message : "Bilgiler Eksiksiz Girilmelidir !"})
-
-        setTimeout(() => {
-            setAlert({isTrue : false , message : ""})
-        }, 2000);
-
-        InputRefNAME.current.value = ""
-        InputRefPASSWORD.current.value = ""
-        InputRefEMAİL.current.value = ""
-        InputRefFULLNAME.current.value = ""
-        return;
-        
+    // Picking a language switches the site right away, so the rest of the form
+    // is already in that language. It's also saved to the account below.
+    const pickLanguage = (code) => {
+        if (code === lang) return
+        setLocaleCookie(code)
+        startTransition(() => router.refresh())
     }
 
-    const emailDomain = mail.trim().toLowerCase().split("@")[1];
-
-    const allowedDomains = [
-        "gmail.com",
-        "hotmail.com",
-        "icloud.com"
-    ];
-    
-
-
-    if(!allowedDomains.includes(emailDomain)){
-        
-        
-        setAlert({isTrue : true , message : "Geçersiz e-posta. Gmail, Hotmail veya iCloud kullan"})
-
-        setTimeout(() => {
-            setAlert({isTrue : false , message : ""})
-        },2000)
-
-        InputRefNAME.current.value = ""
-        InputRefPASSWORD.current.value = ""
-        InputRefEMAİL.current.value = ""
-        InputRefFULLNAME.current.value = ""
-
-        return;
-
+    const showError = (message) => {
+        setErrorMessage(message)
+        setTimeout(() => setErrorMessage(""), 2500)
     }
 
-   
-   
-    const res = await fetch(`http://localhost:4000/api/auth/register`,{
-        method : "POST",
-        headers : {'Content-Type' : "application/json"},
-        body : JSON.stringify({
-            username : name,
-            email : mail,
-            password : password,
-            fullName : fullName
+    const registerButton = async (e) => {
+        e.preventDefault()
 
-        })
+        if (!name.trim() || !mail.trim() || !password || !fullName.trim()) {
+            return showError(t.auth.fillAll)
+        }
 
-    })
-    const data = await res.json()
-    
+        if (password.length < 8) {
+            return showError(t.auth.shortPassword)
+        }
 
-    if(!data.success){
-        
-        setAlert({isTrue : true , message : data.error.message})
+        const emailDomain = mail.trim().toLowerCase().split("@")[1]
+        if (!ALLOWED_EMAIL_DOMAINS.includes(emailDomain)) {
+            return showError(t.auth.badEmail)
+        }
 
-        setTimeout(() => {
-            setAlert({isTrue : false , message : ""})
-        },2000)
-        
-        return;
+        let data
+        try {
+            const res = await fetch(`${API_URL}/auth/register`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    username: name.trim(),
+                    email: mail.trim(),
+                    password,
+                    fullName: fullName.trim(),
+                    language: lang,
+                }),
+            })
+            data = await res.json()
+        } catch {
+            return showError(t.common.serverDown)
+        }
+
+        if (!data?.success) {
+            // Backend error messages are Turkish only, so English users get the generic one
+            const backendMessage = lang === "tr" ? data?.error?.message : null
+            return showError(backendMessage || t.auth.registerFailed)
+        }
+
+        setSuccessMessage(t.auth.registerSuccess)
+        setTimeout(() => router.push("/login"), 2500)
     }
 
-    
-      if(data.success && name && mail && password && fullName){
-        setSuccesLoginAlert({isTrue : true , message : "Hesabınız Başarıyla Oluşturuldu !"})
+    return (
+        <div className="register">
+            {errorMessage && (
+                <div className="alert theme-danger dangerAlert" role="alert">
+                    <p>{errorMessage}</p>
+                </div>
+            )}
 
-        setTimeout(() => {
-            setSuccesLoginAlert({isTrue : false, message : ""})
-            Router.push("/login")
-        }, 2500);
-        
-        return;
-        
-    }
-    
-}
+            {successMessage && (
+                <div className="alert theme-success succesAlert" role="alert">
+                    <p>{successMessage}</p>
+                </div>
+            )}
 
-    return(
-    <div className="register">
+            <form className="formCard" onSubmit={registerButton}>
+                <div className="personalInputs">
+                    <div className="langPick" role="radiogroup" aria-label={t.auth.language}>
+                        <span className="langPickLabel">{t.auth.language}</span>
+                        <div className={`langPickOptions ${isSwitching ? "busy" : ""}`}>
+                            {LOCALES.map((code) => {
+                                const Flag = FLAGS[code]
+                                return (
+                                    <button
+                                        key={code}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={code === lang}
+                                        title={LANGUAGES[code].name}
+                                        className={`langPickOption ${code === lang ? "active" : ""}`}
+                                        onClick={() => pickLanguage(code)}
+                                    >
+                                        <Flag />
+                                        <span>{LANGUAGES[code].label}</span>
+                                    </button>
+                                )
+                            })}
+                        </div>
+                    </div>
 
-        {alertDanger.isTrue &&  (<div className="alert theme-danger dangerAlert" role="alert">
-            <p>{alertDanger.message}</p>
-        </div>)}
+                    <div className="UserNameInput">
+                        <input type="text" className="registerInput" value={name} onChange={(e) => setName(e.target.value)} placeholder={t.auth.username} autoComplete="username" />
+                    </div>
 
-        {succesLoginAlert.isTrue && (
-            <div className="alert theme-success succesAlert" role="alert">
-            <p>{succesLoginAlert.message}</p>
+                    <div className="emailInput">
+                        <input type="email" className="registerInput" value={mail} onChange={(e) => setMail(e.target.value)} placeholder={t.auth.email} autoComplete="email" />
+                    </div>
+
+                    <div>
+                        <input type="password" className="registerInput" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t.auth.password} autoComplete="new-password" minLength={8} />
+                    </div>
+
+                    <div>
+                        <input type="text" className="registerInput" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t.auth.fullName} autoComplete="name" />
+                    </div>
+
+                    <div className="registerButton">
+                        <button className="registerBtn" type="submit" disabled={Boolean(successMessage)}>{t.auth.register}</button>
+                    </div>
+                </div>
+            </form>
         </div>
-        
-        )}
-        
-     
-        <form className = "formCard" onSubmit={registerButton} action="">
-            <div className="personalInputs">
-               
-                
-                <div className="UserNameInput">
-                    <input ref={InputRefNAME} type="text" className="registerInput" onChange={(e) => {setName(e.target.value)}} placeholder="Kullanıcı Adı"/>
-                </div>
-
-                <div className="emailInput">
-                    <input ref={InputRefEMAİL} type="email" className="registerInput" onChange={(e) => {setMail(e.target.value)}} placeholder="E-posta"/>
-                </div>
-
-                <div>
-                    <input ref={InputRefPASSWORD} type="password" autoComplete="new-password" className="registerInput" onChange={(e) => {setPassword(e.target.value)}} placeholder="Şifre"/>
-                </div>
-
-                <div>
-                    <input ref={InputRefFULLNAME} type="text" className="registerInput" onChange={(e) => {setFullName(e.target.value)}} placeholder="Tam İsim" />
-                </div>
-
-                <div className="registerButton">
-                    <button className="registerBtn" type="submit">Kayıt Ol</button>
-                </div>
-            </div>
-        </form>
-    </div>
     )
 }

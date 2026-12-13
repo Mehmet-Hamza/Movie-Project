@@ -14,18 +14,18 @@ function slugify(text) {
     .replace(/^-+|-+$/g, '');
 }
 
-/** Sayiyi belirtilen araliga sikistirir. */
+/** Clamp a number into [min, max]. */
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
 }
 
-/** Ondalik basamak sayisini sinirlar: 8.4166 -> 8.4 */
+/** 8.4166 -> 8.4 */
 function round(value, decimals = 1) {
   const factor = 10 ** decimals;
   return Math.round(value * factor) / factor;
 }
 
-/** Objeden sadece izin verilen alanlari alir (whitelist). */
+/** Keep only the listed keys. */
 function pick(source, keys) {
   const result = {};
   keys.forEach((key) => {
@@ -34,21 +34,21 @@ function pick(source, keys) {
   return result;
 }
 
-/** Objeden belirtilen alanlari cikarir (orn. sifre). */
+/** Drop the listed keys (e.g. password). */
 function omit(source, keys) {
   const result = { ...source };
   keys.forEach((key) => delete result[key]);
   return result;
 }
 
-/** "1,2,3" veya ["1","2"] -> ["1","2","3"] */
+/** "1,2,3" or ["1","2"] -> ["1","2","3"] */
 function toArray(value) {
   if (value === undefined || value === null || value === '') return [];
   if (Array.isArray(value)) return value.flatMap((v) => String(v).split(',')).map((v) => v.trim()).filter(Boolean);
   return String(value).split(',').map((v) => v.trim()).filter(Boolean);
 }
 
-/** Diziden rastgele n eleman secer. */
+/** n random items from an array. */
 function sample(array, n = 1) {
   const copy = [...array];
   const result = [];
@@ -59,7 +59,7 @@ function sample(array, n = 1) {
   return result;
 }
 
-/** Turkce karakterleri de dikkate alan, buyuk/kucuk harf duyarsiz arama. */
+/** Case-insensitive "contains" that handles Turkish letters (I/ı, İ/i). */
 function normalizeForSearch(text) {
   return slugify(text).replace(/-/g, ' ');
 }
