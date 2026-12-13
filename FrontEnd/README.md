@@ -1,4 +1,4 @@
-# Movie Project: frontend
+# Cinemane: frontend
 
 Next.js 16 app for the movie site. See the [main README](../README.md) for the full picture.
 

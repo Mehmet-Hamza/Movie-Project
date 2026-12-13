@@ -16,6 +16,6 @@ services:
       - key: JWT_SECRET
         generateValue: true
       # Asked for when the Blueprint is created: the Vercel site URL,
-      # e.g. https://movie-project.vercel.app (no trailing slash)
+      # e.g. https://cinemane.vercel.app (no trailing slash)
       - key: CORS_ORIGIN
         sync: false

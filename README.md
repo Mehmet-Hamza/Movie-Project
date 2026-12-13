@@ -1,4 +1,6 @@
-# Movie Project
+# Cinemane
+
+*Your house of movies.*
 
 A movie discovery site where you can browse films, filter them by genre, year and rating, leave reviews, rate films out of 10 and keep a personal watchlist. The UI is in Turkish and English.
 
@@ -60,7 +62,7 @@ Both apps have a `.env.example`. Nothing is required locally, the defaults point
 | Variable | Example | |
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | `https://your-api.onrender.com/api` | where the API lives |
-| `NEXT_PUBLIC_SITE_URL` | `https://your-app.vercel.app` | used for canonical URLs and the sitemap |
+| `NEXT_PUBLIC_SITE_URL` | `https://your-app.vercel.app` | optional: canonical URLs and the sitemap. On Vercel it defaults to the project's production domain, so it's only needed for a custom domain. |
 
 `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them.
 
@@ -77,9 +79,9 @@ Both apps have a `.env.example`. Nothing is required locally, the defaults point
 
 The setup I use is the site on **Vercel** and the API on **Render**, both connected to this repo, so a push to `main` redeploys both.
 
-1. **Render**: create a Web Service with root directory `backend`, build command `npm install` and start command `npm start`. Add `NODE_ENV`, `JWT_SECRET` and `CORS_ORIGIN`.
+1. **Render**: New > Blueprint, pick this repo. `render.yaml` sets up the service (root directory, build and start commands, health check), and Render generates `JWT_SECRET` on its own. The only thing it asks for is `CORS_ORIGIN`; put `*` for now.
 2. **Vercel**: import the repo with root directory `FrontEnd` and set `NEXT_PUBLIC_API_URL` to the Render URL plus `/api`.
-3. Once you have the Vercel URL, set `NEXT_PUBLIC_SITE_URL` on Vercel (then redeploy) and `CORS_ORIGIN` on Render.
+3. Once you have the Vercel URL, set `CORS_ORIGIN` on Render to it (no trailing slash).
 
 A couple of things to know about Render's free plan:
 

@@ -106,7 +106,7 @@ export default async function MovieDetail({ params }) {
         } : undefined,
     }
 
-    // Shows "Movie Project › Movies › Title" in search results instead of the raw URL
+    // Shows "Cinemane › Movies › Title" in search results instead of the raw URL
     const breadcrumbJsonLd = {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
